@@ -1,0 +1,169 @@
+Removing all elements from a list
+-----
+<?php
+class
+Test implements Iface, Iface2 {}
+
+interface
+Test extends Iface, Iface2 {}
+-----
+$stmts[0]->implements = [];
+$stmts[1]->extends = [];
+-----
+<?php
+class
+Test {}
+
+interface
+Test {}
+-----
+<?php
+function test
+($a, $b) {}
+
+class Test {
+    public function
+    test
+    ($a, $b) {}
+}
+
+function
+($a, $b) use ($c, $d) {};
+
+fn($a, $b)
+=> 42;
+-----
+$stmts[0]->params = [];
+$stmts[1]->stmts[0]->params = [];
+$stmts[2]->expr->params = [];
+$stmts[2]->expr->uses = [];
+$stmts[3]->expr->params = [];
+-----
+<?php
+function test
+() {}
+
+class Test {
+    public function
+    test
+    () {}
+}
+
+function
+() {};
+
+fn()
+=> 42;
+-----
+<?php
+foo
+($a, $b);
+
+$foo->
+bar($a, $b);
+
+Foo
+::bar ($a, $b);
+
+new
+Foo
+($a, $b);
+
+new class
+($a, $b)
+extends Foo {};
+-----
+$stmts[0]->expr->args = [];
+$stmts[1]->expr->args = [];
+$stmts[2]->expr->args = [];
+$stmts[3]->expr->args = [];
+$stmts[4]->expr->args = [];
+-----
+<?php
+foo
+();
+
+$foo->
+bar();
+
+Foo
+::bar ();
+
+new
+Foo
+();
+
+new class
+()
+extends Foo {};
+-----
+<?php
+class Test implements Iface
+{
+    public function foo(
+        $a,
+        $b,
+    ) {
+        $x = 1;
+
+        return $x;
+    }
+
+    public function bar() {}
+}
+-----
+$stmts[0]->implements = [];
+$stmts[0]->stmts[0]->params = [];
+-----
+<?php
+class Test
+{
+    public function foo() {
+        $x = 1;
+
+        return $x;
+    }
+
+    public function bar() {}
+}
+-----
+<?php
+#[A1]
+#[A2]
+class Test
+{
+    #[Route('/x')]
+    public function foo()
+    {
+        $x = 1;
+
+        return $x;
+    }
+
+    #[Pure] public function bar() {}
+}
+
+$fn = #[A] fn() => 1;
+$obj = new #[A] class {};
+-----
+$stmts[0]->attrGroups = [];
+$stmts[0]->stmts[0]->attrGroups = [];
+$stmts[0]->stmts[1]->attrGroups = [];
+$stmts[1]->expr->expr->attrGroups = [];
+$stmts[2]->expr->expr->class->attrGroups = [];
+-----
+<?php
+class Test
+{
+    public function foo()
+    {
+        $x = 1;
+
+        return $x;
+    }
+
+    public function bar() {}
+}
+
+$fn = fn() => 1;
+$obj = new class {};

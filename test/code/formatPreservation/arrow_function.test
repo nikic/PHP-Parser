@@ -31,11 +31,12 @@ $a
 =>
 $a;
 -----
-// TODO: Format preserving currently not supported
 $stmts[0]->expr->params = [];
 -----
 <?php
-fn() => $a;
+fn()
+=>
+$a;
 -----
 <?php
 fn($a)
