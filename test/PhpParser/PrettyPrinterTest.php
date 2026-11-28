@@ -18,6 +18,9 @@ class PrettyPrinterTest extends CodeTestAbstract {
         $parserVersion = $options['parserVersion'] ?? $options['version'] ?? null;
         $printerVersion = $options['version'] ?? null;
         $indent = isset($options['indent']) ? json_decode($options['indent']) : null;
+        if (isset($options['noShortOpenTag']) && ini_get('short_open_tag')) {
+            $this->markTestSkipped('short_open_tag must be disabled');
+        }
         $factory = new ParserFactory();
         $parser = $factory->createForVersion($parserVersion !== null
             ? PhpVersion::fromString($parserVersion) : PhpVersion::getNewestSupported());

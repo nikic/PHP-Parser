@@ -68,16 +68,19 @@ echo 'PHP';
 -----
 <?php<?php
 -----
+!!noShortOpenTag
 <?php<?php
 -----
 HTML<?php echo 'PHP'; ?>HTML<?php<?php
 -----
+!!noShortOpenTag
 HTML<?php
 echo 'PHP';
 ?>HTML<?php<?php
 -----
 HTML<?php echo 'PHP'; ?>HTML<?PHP<?php
 -----
+!!noShortOpenTag
 HTML<?php
 echo 'PHP';
 ?>HTML<?PHP<?php
