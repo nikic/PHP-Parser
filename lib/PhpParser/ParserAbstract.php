@@ -189,6 +189,7 @@ abstract class ParserAbstract implements Parser {
         $this->createdArrays = new \SplObjectStorage();
         $this->parenthesizedArrowFunctions = new \SplObjectStorage();
 
+        $this->tokens = [];
         $this->tokens = $this->lexer->tokenize($code, $this->errorHandler);
         $result = $this->doParse();
 
