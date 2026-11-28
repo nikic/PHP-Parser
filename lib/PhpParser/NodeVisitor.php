@@ -46,6 +46,17 @@ interface NodeVisitor {
     public const REPLACE_WITH_NULL = 5;
 
     /**
+     * If NodeVisitor::enterNode() returns DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR, child nodes
+     * of the current node will not be traversed for the visitor that returned it. Other visitors
+     * will still traverse the child nodes.
+     *
+     * For subsequent visitors enterNode() will still be called on the current
+     * node and leaveNode() will also be invoked for the current node, including for the visitor
+     * that returned DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR.
+     */
+    public const DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR = 6;
+
+    /**
      * Called once before traversal.
      *
      * Return value semantics:
@@ -72,6 +83,9 @@ interface NodeVisitor {
      *        => $node is replaced with null
      *  * NodeVisitor::DONT_TRAVERSE_CHILDREN
      *        => Children of $node are not traversed. $node stays as-is
+     *  * NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR
+     *        => Children of $node are not traversed by this visitor, but are still traversed by
+     *           other visitors. $node stays as-is
      *  * NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN
      *        => Further visitors for the current node are skipped, and its children are not
      *           traversed. $node stays as-is.

@@ -352,6 +352,8 @@ case the current node is not changed.
 The `enterNode()` method can additionally return the value `NodeVisitor::DONT_TRAVERSE_CHILDREN`,
 which instructs the traverser to skip all children of the current node. To furthermore prevent subsequent
 visitors from visiting the current node, `NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN` can be used instead.
+To skip the children only for the current visitor, while other visitors still visit them,
+`NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR` can be used.
 
 Both methods can additionally return the following values:
 
