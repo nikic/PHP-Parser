@@ -254,6 +254,128 @@ class NodeTraverserTest extends \PHPUnit\Framework\TestCase {
         ], $visitor2->trace);
     }
 
+    public function testDontTraverseChildrenCurrentVisitor(): void {
+        // print 'str'; -($a * $b);
+        $strNode = new String_('str');
+        $printNode = new Expr\Print_($strNode);
+        $varNode1 = new Expr\Variable('a');
+        $varNode2 = new Expr\Variable('b');
+        $mulNode = new Expr\BinaryOp\Mul($varNode1, $varNode2);
+        $negNode = new Expr\UnaryMinus($mulNode);
+        $stmts = [$printNode, $negNode];
+
+        // Visitor 1 skips children in an array (print) and in a subnode (mul).
+        // Visitor 2 skips children nested inside a node visitor 1 already skipped.
+        // Visitor 3 sees everything.
+        $visitor1 = new NodeVisitorForTesting([
+            ['enterNode', $printNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+            ['enterNode', $negNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+        ]);
+        $visitor2 = new NodeVisitorForTesting([
+            ['enterNode', $mulNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+        ]);
+        $visitor3 = new NodeVisitorForTesting();
+
+        $traverser = new NodeTraverser($visitor1, $visitor2, $visitor3);
+
+        $this->assertEquals($stmts, $traverser->traverse($stmts));
+        $this->assertEquals([
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['leaveNode', $printNode],
+            ['enterNode', $negNode],
+            ['leaveNode', $negNode],
+            ['afterTraverse', $stmts],
+        ], $visitor1->trace);
+        $this->assertEquals([
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['enterNode', $strNode],
+            ['leaveNode', $strNode],
+            ['leaveNode', $printNode],
+            ['enterNode', $negNode],
+            ['enterNode', $mulNode],
+            ['leaveNode', $mulNode],
+            ['leaveNode', $negNode],
+            ['afterTraverse', $stmts],
+        ], $visitor2->trace);
+        $this->assertEquals([
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['enterNode', $strNode],
+            ['leaveNode', $strNode],
+            ['leaveNode', $printNode],
+            ['enterNode', $negNode],
+            ['enterNode', $mulNode],
+            ['enterNode', $varNode1],
+            ['leaveNode', $varNode1],
+            ['enterNode', $varNode2],
+            ['leaveNode', $varNode2],
+            ['leaveNode', $mulNode],
+            ['leaveNode', $negNode],
+            ['afterTraverse', $stmts],
+        ], $visitor3->trace);
+    }
+
+    public function testDontTraverseChildrenCurrentVisitorAllVisitors(): void {
+        $strNode = new String_('str');
+        $printNode = new Expr\Print_($strNode);
+        $stmts = [$printNode];
+
+        $visitor1 = new NodeVisitorForTesting([
+            ['enterNode', $printNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+        ]);
+        $visitor2 = new NodeVisitorForTesting([
+            ['enterNode', $printNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+        ]);
+        $expectedTrace = [
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['leaveNode', $printNode],
+            ['afterTraverse', $stmts],
+        ];
+
+        $traverser = new NodeTraverser($visitor1, $visitor2);
+
+        $this->assertEquals($stmts, $traverser->traverse($stmts));
+        $this->assertEquals($expectedTrace, $visitor1->trace);
+        $this->assertEquals($expectedTrace, $visitor2->trace);
+    }
+
+    public function testDontTraverseChildrenCurrentVisitorRestoresVisitors(): void {
+        $strNode = new String_('str');
+        $printNode = new Expr\Print_($strNode);
+        $stmts = [$printNode];
+
+        // Visitor 2 stops the traversal while visitor 1 is disabled.
+        $visitor1 = new NodeVisitorForTesting([
+            ['enterNode', $printNode, NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR],
+        ]);
+        $visitor2 = new NodeVisitorForTesting([
+            ['enterNode', $strNode, NodeVisitor::STOP_TRAVERSAL],
+        ]);
+
+        $traverser = new NodeTraverser($visitor1, $visitor2);
+        $this->assertEquals($stmts, $traverser->traverse($stmts));
+        $this->assertEquals([
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['afterTraverse', $stmts],
+        ], $visitor1->trace);
+
+        // Visitor 1 takes part in the next traversal again.
+        $visitor1->trace = [];
+        $this->assertEquals($stmts, $traverser->traverse($stmts));
+        $this->assertEquals([
+            ['beforeTraverse', $stmts],
+            ['enterNode', $printNode],
+            ['enterNode', $strNode],
+            ['leaveNode', $strNode],
+            ['leaveNode', $printNode],
+            ['afterTraverse', $stmts],
+        ], $visitor1->trace);
+    }
+
     public function testStopTraversal(): void {
         $varNode1 = new Expr\Variable('a');
         $varNode2 = new Expr\Variable('b');

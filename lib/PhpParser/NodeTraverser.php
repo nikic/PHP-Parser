@@ -108,6 +108,7 @@ class NodeTraverser implements NodeTraverserInterface {
             }
 
             $traverseChildren = true;
+            $skipVisitors = [];
             $visitorIndex = -1;
 
             foreach ($this->visitors as $visitorIndex => $visitor) {
@@ -118,6 +119,8 @@ class NodeTraverser implements NodeTraverserInterface {
                         $subNode = $node->$name = $return;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN === $return) {
                         $traverseChildren = false;
+                    } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR === $return) {
+                        $skipVisitors[] = $visitorIndex;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN === $return) {
                         $traverseChildren = false;
                         break;
@@ -136,7 +139,11 @@ class NodeTraverser implements NodeTraverserInterface {
             }
 
             if ($traverseChildren) {
-                $this->traverseNode($subNode);
+                if ([] === $skipVisitors) {
+                    $this->traverseNode($subNode);
+                } else {
+                    $this->traverseNodeWithoutVisitors($subNode, $skipVisitors);
+                }
                 if ($this->stopTraversal) {
                     break;
                 }
@@ -190,6 +197,7 @@ class NodeTraverser implements NodeTraverserInterface {
             }
 
             $traverseChildren = true;
+            $skipVisitors = [];
             $visitorIndex = -1;
 
             foreach ($this->visitors as $visitorIndex => $visitor) {
@@ -206,6 +214,8 @@ class NodeTraverser implements NodeTraverserInterface {
                         continue 2;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN === $return) {
                         $traverseChildren = false;
+                    } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN_CURRENT_VISITOR === $return) {
+                        $skipVisitors[] = $visitorIndex;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN === $return) {
                         $traverseChildren = false;
                         break;
@@ -224,7 +234,11 @@ class NodeTraverser implements NodeTraverserInterface {
             }
 
             if ($traverseChildren) {
-                $this->traverseNode($node);
+                if ([] === $skipVisitors) {
+                    $this->traverseNode($node);
+                } else {
+                    $this->traverseNodeWithoutVisitors($node, $skipVisitors);
+                }
                 if ($this->stopTraversal) {
                     break;
                 }
@@ -266,6 +280,28 @@ class NodeTraverser implements NodeTraverserInterface {
         }
 
         return $nodes;
+    }
+
+    /**
+     * Recursively traverse a node, with the visitors at the given indices disabled.
+     *
+     * @param Node $node Node to traverse.
+     * @param list<int> $skipVisitors Indices of the visitors that should not see the children
+     */
+    private function traverseNodeWithoutVisitors(Node $node, array $skipVisitors): void {
+        $visitors = $this->visitors;
+        foreach ($skipVisitors as $visitorIndex) {
+            unset($this->visitors[$visitorIndex]);
+        }
+        $this->visitors = array_values($this->visitors);
+
+        try {
+            if ($this->visitors !== []) {
+                $this->traverseNode($node);
+            }
+        } finally {
+            $this->visitors = $visitors;
+        }
     }
 
     private function ensureReplacementReasonable(Node $old, Node $new): void {
