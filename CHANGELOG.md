@@ -1,3 +1,18 @@
+Version 5.10.0 (2026-11-28)
+---------------------------
+
+## Changed
+
+* Implemented a number of performance optimizations for parsing and name resolution.
+
+## Fixed
+
+* Fixed key renumbering in ConstExprEvaluator evaluation of array unpacking.
+* Reject malformed Unicode escape sequences.
+* Don't incorrectly strip trailing `<?php` during pretty printing in one edge case.
+* Fix insertiong of parameter type after promoted property modifiers (FPPP).
+* Fix marking an anonymous class with attributes `readonly` (FPPP).
+
 Version 5.9.0 (2026-09-13)
 --------------------------
 
