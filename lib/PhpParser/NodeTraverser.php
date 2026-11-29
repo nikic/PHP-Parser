@@ -95,7 +95,7 @@ class NodeTraverser implements NodeTraverserInterface {
             $subNode = $node->$name;
 
             if (\is_array($subNode)) {
-                if ($subNode === []) {
+                if (\count($subNode) === 0) {
                     continue;
                 }
 
