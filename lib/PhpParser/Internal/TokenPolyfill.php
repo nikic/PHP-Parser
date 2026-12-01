@@ -207,7 +207,10 @@ class TokenPolyfill {
                 }
 
                 $tokens[] = new static($id, $text, $line, $pos);
-                $line += \substr_count($text, "\n");
+                // Like PHP's lexer, count "\r\n", "\r" and "\n" as one line break each.
+                $line += \strpos($text, "\r") === false
+                    ? \substr_count($text, "\n")
+                    : \preg_match_all('/\r\n?|\n/', $text);
                 $pos += \strlen($text);
             }
         }
