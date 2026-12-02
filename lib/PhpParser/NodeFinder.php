@@ -42,9 +42,58 @@ class NodeFinder {
      * @return TNode[] Found nodes (all instances of $class)
      */
     public function findInstanceOf($nodes, string $class): array {
-        return $this->find($nodes, function ($node) use ($class) {
-            return $node instanceof $class;
-        });
+        if ($nodes === []) {
+            return [];
+        }
+
+        if (!is_array($nodes)) {
+            $nodes = [$nodes];
+        }
+
+        // Walk the tree directly, rather than going through a NodeTraverser and a filter callback.
+        // This visits the nodes in the same order as the traverser does.
+        $foundNodes = [];
+        $this->findInstanceOfInArray($nodes, $class, $foundNodes);
+        return $foundNodes;
+    }
+
+    /**
+     * @param array<mixed> $nodes
+     * @param class-string $class
+     * @param Node[] $foundNodes
+     */
+    private function findInstanceOfInArray(array $nodes, string $class, array &$foundNodes): void {
+        foreach ($nodes as $node) {
+            if (!$node instanceof Node) {
+                if (is_array($node)) {
+                    throw new \LogicException('Invalid node structure: Contains nested arrays');
+                }
+                continue;
+            }
+
+            if ($node instanceof $class) {
+                $foundNodes[] = $node;
+            }
+            $this->findInstanceOfInNode($node, $class, $foundNodes);
+        }
+    }
+
+    /**
+     * @param class-string $class
+     * @param Node[] $foundNodes
+     */
+    private function findInstanceOfInNode(Node $node, string $class, array &$foundNodes): void {
+        foreach ($node->getSubNodeNames() as $name) {
+            $subNode = $node->$name;
+            if (is_array($subNode)) {
+                $this->findInstanceOfInArray($subNode, $class, $foundNodes);
+            } elseif ($subNode instanceof Node) {
+                if ($subNode instanceof $class) {
+                    $foundNodes[] = $subNode;
+                }
+                $this->findInstanceOfInNode($subNode, $class, $foundNodes);
+            }
+        }
     }
 
     /**
