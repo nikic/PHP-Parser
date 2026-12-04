@@ -1086,10 +1086,8 @@ class Standard extends PrettyPrinterAbstract {
 
     protected function pSingleQuotedString(string $string): string {
         // It is idiomatic to only escape backslashes when necessary, i.e. when followed by ', \ or
-        // the end of the string ('Foo\Bar' instead of 'Foo\\Bar'). However, we also don't want to
-        // produce an odd number of backslashes, so '\\\\a' should not get rendered as '\\\a', even
-        // though that would be legal.
-        $regex = '/\'|\\\\(?=[\'\\\\]|$)|(?<=\\\\)\\\\/';
+        // the end of the string ('Foo\Bar' instead of 'Foo\\Bar').
+        $regex = '/\'|\\\\(?=[\'\\\\]|$)/';
         return '\'' . preg_replace($regex, '\\\\$0', $string) . '\'';
     }
 

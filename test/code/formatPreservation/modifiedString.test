@@ -1,0 +1,17 @@
+Modified single-quoted string with backslash run
+-----
+<?php
+$x = 'a\\\|b';
+-----
+$stmts[0]->expr->expr->value .= 'c';
+-----
+<?php
+$x = 'a\\\|bc';
+-----
+<?php
+$x = 'ab\\\\';
+-----
+$stmts[0]->expr->expr->value = 'z' . $stmts[0]->expr->expr->value;
+-----
+<?php
+$x = 'zab\\\\';
