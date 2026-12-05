@@ -594,7 +594,7 @@ class Standard extends PrettyPrinterAbstract {
         if ($syntax === Expr\List_::KIND_ARRAY) {
             return '[' . $this->pMaybeMultiline($node->items, true) . ']';
         } else {
-            return 'list(' . $this->pMaybeMultiline($node->items, true) . ')';
+            return 'list(' . $this->pMaybeMultiline($node->items) . ')';
         }
     }
 
