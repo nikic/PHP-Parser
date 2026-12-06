@@ -216,3 +216,19 @@ unset($stmts[0]->stmts[0]->traits[0]);
 class Test {
     use B;
 }
+-----
+<?php
+class Foo
+{
+// comment at a different column
+    public $a;
+    public $b;
+}
+-----
+array_shift($stmts[0]->stmts);
+-----
+<?php
+class Foo
+{
+    public $b;
+}
