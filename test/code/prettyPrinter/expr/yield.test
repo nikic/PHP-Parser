@@ -19,6 +19,10 @@ function gen()
     [$a + (yield $b) => $c];
     yield yield $a => $b;
     yield (yield $a) => $b;
+    yield ($a and $b) => $c;
+    yield ($a or $b) => $c;
+    yield ($a xor $b) => $c;
+    yield $a && $b => $c;
     match ($x) {
         yield $a, (yield $b) => $c,
     };
@@ -44,6 +48,10 @@ function gen()
     [$a + (yield $b) => $c];
     yield yield $a => $b;
     yield (yield $a) => $b;
+    yield ($a and $b) => $c;
+    yield ($a or $b) => $c;
+    yield ($a xor $b) => $c;
+    yield $a && $b => $c;
     match ($x) {
         yield $a, (yield $b) => $c,
     };
@@ -71,6 +79,10 @@ function gen()
     [$a + (yield $b) => $c];
     yield yield $a => $b;
     yield (yield $a) => $b;
+    yield ($a and $b) => $c;
+    yield ($a or $b) => $c;
+    yield ($a xor $b) => $c;
+    yield $a && $b => $c;
     match ($x) {
         yield $a, (yield $b) => $c,
     };
@@ -97,6 +109,10 @@ function gen()
     [$a + (yield $b) => $c];
     (yield (yield $a => $b));
     (yield (yield $a) => $b);
+    (yield ($a and $b) => $c);
+    (yield ($a or $b) => $c);
+    (yield ($a xor $b) => $c);
+    (yield $a && $b => $c);
     match ($x) {
         (yield $a), (yield $b) => $c,
     };

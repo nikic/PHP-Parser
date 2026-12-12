@@ -637,6 +637,19 @@ class Standard extends PrettyPrinterAbstract {
         return $this->p($node, self::MAX_PRECEDENCE, $yieldPrecedence) . ' => ';
     }
 
+    /**
+     * Like pKey(), but for the key of a yield expression. Here binary operators that bind less
+     * tightly than yield need parentheses as well: yield $a and $b => $c is a syntax error.
+     */
+    private function pYieldKey(?Node $node): string {
+        if ($node === null) {
+            return '';
+        }
+
+        $yieldPrecedence = $this->precedenceMap[Expr\Yield_::class][0];
+        return $this->p($node, $yieldPrecedence, $yieldPrecedence) . ' => ';
+    }
+
     protected function pArrayItem(Node\ArrayItem $node): string {
         return $this->pKey($node->key)
              . ($node->byRef ? '&' : '')
@@ -757,10 +770,10 @@ class Standard extends PrettyPrinterAbstract {
             return $opPrecedence >= $lhsPrecedence ? '(yield)' : 'yield';
         } else {
             if (!$this->phpVersion->supportsYieldWithoutParentheses()) {
-                return '(yield ' . $this->pKey($node->key) . $this->p($node->value) . ')';
+                return '(yield ' . $this->pYieldKey($node->key) . $this->p($node->value) . ')';
             }
             return $this->pPrefixOp(
-                Expr\Yield_::class, 'yield ' . $this->pKey($node->key),
+                Expr\Yield_::class, 'yield ' . $this->pYieldKey($node->key),
                 $node->value, $precedence, $lhsPrecedence);
         }
     }
