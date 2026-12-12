@@ -26,3 +26,51 @@ $new->class->name = new Node\Identifier('Anon1');
 <?php
 new class
 {};
+-----
+<?php
+new class   {};
+new class ()   {};
+new class implements A   {};
+new class ($x,)   {};
+new #[Attr] readonly class ($x) implements A   {};
+-----
+foreach ($stmts as $stmt) {
+    $stmt->expr->class->extends = new Node\Name('B');
+}
+-----
+<?php
+new class extends B   {};
+new class () extends B   {};
+new class extends B implements A   {};
+new class ($x,) extends B   {};
+new #[Attr] readonly class ($x) extends B implements A   {};
+-----
+<?php
+new class   {};
+new class ()   {};
+new class ($x)   {};
+new class extends B   {};
+-----
+foreach ($stmts as $stmt) {
+    $stmt->expr->class->implements[] = new Node\Name('A');
+}
+-----
+<?php
+new class implements A   {};
+new class () implements A   {};
+new class ($x) implements A   {};
+new class extends B implements A   {};
+-----
+<?php
+new class   {};
+new class ()   {};
+-----
+foreach ($stmts as $stmt) {
+    $stmt->expr->args[] = new Expr\Variable('x');
+    $stmt->expr->class->extends = new Node\Name('B');
+    $stmt->expr->class->implements[] = new Node\Name('A');
+}
+-----
+<?php
+new class($x) extends B implements A   {};
+new class ($x) extends B implements A   {};
