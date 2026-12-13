@@ -200,6 +200,11 @@ class TokenStream {
             || $this->haveTokenInRange($startPos, $endPos, \T_CLOSE_TAG);
     }
 
+    public function haveCommentInRange(int $startPos, int $endPos): bool {
+        return $this->haveTokenInRange($startPos, $endPos, \T_COMMENT)
+            || $this->haveTokenInRange($startPos, $endPos, \T_DOC_COMMENT);
+    }
+
     /**
      * Get indentation before token position.
      *

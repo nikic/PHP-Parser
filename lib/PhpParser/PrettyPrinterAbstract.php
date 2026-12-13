@@ -799,6 +799,7 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         $mapKey = $parentNodeClass . '->' . $subNodeName;
         $insertStr = $this->listInsertionMap[$mapKey] ?? null;
         $isStmtList = $subNodeName === 'stmts';
+        $listStartPos = $pos;
 
         $beforeFirstKeepOrReplace = true;
         $skipRemovedNode = false;
@@ -1003,8 +1004,65 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         }
 
         if ($skipRemovedNode) {
-            // TODO: Support removing single node.
-            return null;
+            if ($nodes !== [] || !isset($this->emptyListInsertionMap[$mapKey])) {
+                // TODO: Support removing single node.
+                return null;
+            }
+
+            // All nodes have been removed. Drop the code that inserting into the empty list would
+            // add: keep everything up to $findToken and remove $extraLeft and $extraRight.
+            list($findToken, $extraLeft, $extraRight) = $this->emptyListInsertionMap[$mapKey];
+            $firstNode = $origNodes[0];
+            \assert($firstNode instanceof Node);
+            $firstComments = $firstNode->getComments();
+            $firstPos = $firstComments
+                ? $firstComments[0]->getStartTokenPos() : $firstNode->getStartTokenPos();
+
+            $keepEndPos = $listStartPos;
+            if (null !== $findToken) {
+                $keepEndPos = $this->origTokens->findRight($listStartPos, $findToken) + 1;
+                if ($keepEndPos === 0 || $keepEndPos > $firstPos) {
+                    return null;
+                }
+            } elseif ('' !== $extraLeft) {
+                // Keyword introducing the list, e.g. " implements "
+                if (!$this->origTokens->haveTokenImmediatelyBefore($firstPos, trim($extraLeft))) {
+                    return null;
+                }
+                $keywordPos = $this->origTokens->skipLeftWhitespace($firstPos - 1);
+                $keepEndPos = $this->origTokens->skipLeftWhitespace($keywordPos - 1) + 1;
+                if ($keepEndPos < $listStartPos) {
+                    return null;
+                }
+            }
+
+            $dropEndPos = $pos;
+            if ('' !== trim($extraRight)) {
+                // Closing token of the list, e.g. "use ($a)"
+                $dropEndPos = $this->origTokens->findRight($pos, trim($extraRight)) + 1;
+                if ($dropEndPos === 0) {
+                    return null;
+                }
+            } elseif ('' !== $extraRight) {
+                // Whitespace following attributes
+                $dropEndPos = $this->origTokens->skipRightWhitespace($pos);
+            } elseif ('' === $extraLeft) {
+                // Trailing comma in a list between parentheses, e.g. "($a, $b,)"
+                $dropEndPos = $this->origTokens->skipRightWhitespace($pos);
+                if ($this->origTokens->haveTokenImmediatelyAfter($dropEndPos - 1, ',')) {
+                    $dropEndPos = $this->origTokens->skipRightWhitespace($dropEndPos + 1);
+                }
+            }
+
+            if ($this->origTokens->haveCommentInRange($keepEndPos, $firstPos)
+                || $this->origTokens->haveCommentInRange($pos, $dropEndPos)
+            ) {
+                // We'd remove a comment.
+                return null;
+            }
+
+            $pos = $dropEndPos;
+            return $this->origTokens->getTokenCode($listStartPos, $keepEndPos, $indentAdjustment);
         }
 
         if (!empty($delayedAdd)) {
