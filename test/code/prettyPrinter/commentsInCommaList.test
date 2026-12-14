@@ -16,6 +16,12 @@ $arr = [
     // Bar
     $bar,
 ] = $arr;
+list(
+    // Foo
+    $foo,
+    // Bar
+    $bar
+) = $arr;
 foo(
     // Foo
     $foo,
@@ -40,6 +46,12 @@ $arr = [
     // Bar
     $bar,
 ] = $arr;
+list(
+    // Foo
+    $foo,
+    // Bar
+    $bar
+) = $arr;
 foo(
     // Foo
     $foo,
