@@ -23,7 +23,6 @@ function preprocessGrammar($code) {
     $code = resolveNodes($code);
     $code = resolveMacros($code);
     $code = resolveStackAccess($code);
-    $code = str_replace('$this', '$self', $code);
 
     return $code;
 }
@@ -137,7 +136,7 @@ function assertArgs($num, $args, $name) {
 }
 
 function resolveStackAccess($code) {
-    $code = preg_replace('/\$\d+/', '$this->semStack[$0]', $code);
+    $code = preg_replace('/\$\d+/', '$semStack[$0]', $code);
     $code = preg_replace('/#(\d+)/', '$$1', $code);
     return $code;
 }

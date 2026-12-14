@@ -32,6 +32,23 @@ abstract class ParserTestAbstract extends \PHPUnit\Framework\TestCase {
         $parser->parse('<?php /*');
     }
 
+    public function testReuseAfterReductionError(): void {
+        $parser = $this->getParser(new Lexer());
+        $errors = new ErrorHandler\Collecting();
+        $this->assertNull($parser->parse('<?php function f() { __halt_compiler(); }', $errors));
+        $this->assertCount(1, $errors->getErrors());
+
+        $this->assertSame([], $parser->parse('<?php '));
+        $code = '<?php function f() { return foo(1, bar(), 3); }';
+        $stmts = $parser->parse($code);
+        $args = $stmts[0]->stmts[0]->expr->args;
+        $this->assertSame(1, $args[0]->value->value);
+        $this->assertSame([], $args[1]->value->args);
+        $this->assertSame(strpos($code, 'bar'), $args[1]->getStartFilePos());
+        $this->assertSame(strpos($code, 'bar') + 4, $args[1]->getEndFilePos());
+        $this->assertSame(3, $args[2]->value->value);
+    }
+
     public function testAttributeAssignment(): void {
         $lexer = new Lexer();
 

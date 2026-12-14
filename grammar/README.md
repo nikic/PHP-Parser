@@ -15,6 +15,19 @@ applied to it:
    `new Name(..., ..., attributes())`
  * Some function-like constructs are resolved (see `rebuildParsers.php` for a list)
 
+Generating reductions
+=====================
+
+Each grammar action runs in the generated `doParse()` loop. Local variables in an
+action share the loop's scope. Assign temporary variables before reading them and
+avoid names used by the parser template.
+
+The template emits an `@rule` block for each production. After `phpyacc` runs,
+`generateReductions()` uses the `@table` blocks to turn each rule into a switch
+case with a fixed stack adjustment. Productions that reduce to the same
+non-terminal share a transition label when the next state depends on the state
+stack. Otherwise the case sets the next state directly.
+
 Building the parser
 ===================
 
