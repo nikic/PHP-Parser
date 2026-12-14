@@ -281,9 +281,9 @@ abstract class ParserAbstract implements Parser {
         $errorSymbol = $this->errorSymbol;
 
         // Semantic actions access the same stacks through the parser properties.
-        $semStack =& $this->semStack;
-        $tokenStartStack =& $this->tokenStartStack;
-        $tokenEndStack =& $this->tokenEndStack;
+        $semStack = & $this->semStack;
+        $tokenStartStack = & $this->tokenStartStack;
+        $tokenEndStack = & $this->tokenEndStack;
         $commentPositions = [];
 
         for (;;) {

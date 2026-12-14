@@ -55,7 +55,7 @@ class LexerTest extends \PHPUnit\Framework\TestCase {
     }
 
     public function testPostprocessTokensOverride(): void {
-        $lexer = new class extends Lexer {
+        $lexer = new class () extends Lexer {
             public bool $called = false;
 
             protected function postprocessTokens(array &$tokens, ErrorHandler $errorHandler): void {
