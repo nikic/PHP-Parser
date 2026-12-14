@@ -45,6 +45,28 @@ class LexerTest extends \PHPUnit\Framework\TestCase {
         ];
     }
 
+    public function testBadCharacters(): void {
+        $lexer = $this->getLexer();
+        foreach (array_merge(range(0, 8), [11, 12], range(14, 31), [127]) as $byte) {
+            $handler = new ErrorHandler\Collecting();
+            $lexer->tokenize('<?php ' . chr($byte), $handler);
+            $this->assertCount(1, $handler->getErrors(), "ASCII $byte");
+        }
+    }
+
+    public function testPostprocessTokensOverride(): void {
+        $lexer = new class () extends Lexer {
+            public bool $called = false;
+
+            protected function postprocessTokens(array &$tokens, ErrorHandler $errorHandler): void {
+                $this->called = true;
+                parent::postprocessTokens($tokens, $errorHandler);
+            }
+        };
+        $lexer->tokenize('<?php echo 1;');
+        $this->assertTrue($lexer->called);
+    }
+
     public function testDefaultErrorHandler(): void {
         $this->expectException(Error::class);
         $this->expectExceptionMessage('Unterminated comment on line 1');
