@@ -1220,8 +1220,17 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
             || $node instanceof Expr\NullsafeMethodCall
             || $node instanceof Expr\StaticCall
             || $node instanceof Expr\Array_
-            || $node instanceof Scalar\String_
+            || ($node instanceof Scalar\String_ && !$this->isDocString($node))
             || $node instanceof Expr\ClassConstFetch);
+    }
+
+    /**
+     * Determines whether a string is printed as heredoc or nowdoc. Unlike a quoted string, it can only be
+     * dereferenced inside parentheses.
+     */
+    private function isDocString(Scalar\String_ $node): bool {
+        $kind = $node->getAttribute('kind');
+        return $kind === Scalar\String_::KIND_HEREDOC || $kind === Scalar\String_::KIND_NOWDOC;
     }
 
     /**
