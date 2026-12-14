@@ -663,6 +663,14 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 }
 
                 if (is_array($subNode) && is_array($origSubNode)) {
+                    if ($origSubNode === [] && $subNodeName === 'implements'
+                        && $origNode instanceof PrintableNewAnonClassNode && $origNode->extends === null
+                    ) {
+                        $insertPos = $this->findAnonClassHeaderEnd($origNode);
+                        $result .= $this->origTokens->getTokenCode($pos, $insertPos, $indentAdjustment);
+                        $pos = $insertPos;
+                    }
+
                     // Array subnode changed, we might be able to reconstruct it
                     $listResult = $this->pArray(
                         $subNode, $origSubNode, $pos, $indentAdjustment, $class, $subNodeName,
@@ -716,6 +724,8 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 if (null !== $findToken) {
                     $subStartPos = $this->origTokens->findRight($pos, $findToken)
                         + (int) !$beforeToken;
+                } elseif ($origNode instanceof PrintableNewAnonClassNode) {
+                    $subStartPos = $this->findAnonClassHeaderEnd($origNode);
                 } else {
                     $subStartPos = $pos;
                 }
@@ -775,6 +785,26 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
 
         $result .= $this->origTokens->getTokenCode($pos, $endPos + 1, $indentAdjustment);
         return $result;
+    }
+
+    /**
+     * Find the position after the class keyword and the constructor arguments of an anonymous class.
+     *
+     * Neither the class keyword nor the closing parenthesis of the arguments is part of a subnode.
+     */
+    private function findAnonClassHeaderEnd(PrintableNewAnonClassNode $origNode): int {
+        if ($origNode->args) {
+            $lastArg = $origNode->args[\count($origNode->args) - 1];
+            return $this->origTokens->findRight($lastArg->getEndTokenPos() + 1, ')') + 1;
+        }
+
+        $pos = $origNode->attrGroups
+            ? $origNode->attrGroups[\count($origNode->attrGroups) - 1]->getEndTokenPos() + 1
+            : $origNode->getStartTokenPos();
+        $classPos = $this->origTokens->findRight($pos, \T_CLASS);
+        return $this->origTokens->haveTokenImmediatelyAfter($classPos, '(')
+            ? $this->origTokens->findRight($classPos, ')') + 1
+            : $classPos + 1;
     }
 
     /**
