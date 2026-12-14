@@ -37,7 +37,7 @@ use PhpParser\Node\VarLikeIdentifier;
 use PhpParser\NodeVisitor\CommentAnnotatingVisitor;
 
 abstract class ParserAbstract implements Parser {
-    private const SYMBOL_NONE = -1;
+    protected const SYMBOL_NONE = -1;
 
     /** @var Lexer Lexer that is used when parsing */
     protected Lexer $lexer;
@@ -90,35 +90,15 @@ abstract class ParserAbstract implements Parser {
     protected array $actionCheck;
     /** @var int[] Map of states to their default action */
     protected array $actionDefault;
-    /** @var callable[] Semantic action callbacks */
-    protected array $reduceCallbacks;
-
-    /** @var int[] Map of non-terminals to a displacement into the $goto table. The corresponding goto state for this
-     *             non-terminal/state pair is $goto[$gotoBase[$nonTerminal] + $state] (unless defaulted) */
-    protected array $gotoBase;
-    /** @var int[] Table of states to goto after reduction. Indexed according to $gotoBase comment. */
+    /** @var int[] Table of states to go to after reduction. */
     protected array $goto;
-    /** @var int[] Table indexed analogously to $goto. If $gotoCheck[$gotoBase[$nonTerminal] + $state] != $nonTerminal
-     *             then the goto state is defaulted, i.e. $gotoDefault[$nonTerminal] should be used. */
+    /** @var int[] Non-terminal expected at each index in the goto table */
     protected array $gotoCheck;
-    /** @var int[] Map of non-terminals to the default state to goto after their reduction */
-    protected array $gotoDefault;
-
-    /** @var int[] Map of rules to the non-terminal on their left-hand side, i.e. the non-terminal to use for
-     *             determining the state to goto after reduction. */
-    protected array $ruleToNonTerminal;
-    /** @var int[] Map of rules to the length of their right-hand side, which is the number of elements that have to
-     *             be popped from the stack(s) on reduction. */
-    protected array $ruleToLength;
 
     /*
      * The following members are part of the parser state:
      */
 
-    /** @var mixed Temporary value containing the result of last semantic action (reduction) */
-    protected $semValue;
-    /** @var mixed[] Semantic value stack (contains values of tokens and semantic action results) */
-    protected array $semStack;
     /** @var int[] Token start position stack */
     protected array $tokenStartStack;
     /** @var int[] Token end position stack */
@@ -143,11 +123,6 @@ abstract class ParserAbstract implements Parser {
     protected int $tokenPos;
 
     /**
-     * Initialize $reduceCallbacks map.
-     */
-    abstract protected function initReduceCallbacks(): void;
-
-    /**
      * Creates a parser instance.
      *
      * Options:
@@ -164,7 +139,6 @@ abstract class ParserAbstract implements Parser {
         $this->lexer = $lexer;
         $this->phpVersion = $phpVersion ?? PhpVersion::getNewestSupported();
 
-        $this->initReduceCallbacks();
         $this->phpTokenToSymbol = $this->createTokenMap();
         $this->dropTokens = array_fill_keys(
             [\T_WHITESPACE, \T_OPEN_TAG, \T_COMMENT, \T_DOC_COMMENT, \T_BAD_CHARACTER], true
@@ -209,8 +183,6 @@ abstract class ParserAbstract implements Parser {
         // memory between uses of the parser
         $this->tokenStartStack = [];
         $this->tokenEndStack = [];
-        $this->semStack = [];
-        $this->semValue = null;
         $this->createdArrays = null;
         $this->parenthesizedArrowFunctions = null;
 
@@ -227,233 +199,7 @@ abstract class ParserAbstract implements Parser {
     }
 
     /** @return Stmt[]|null */
-    protected function doParse(): ?array {
-        // We start off with no lookahead-token
-        $symbol = self::SYMBOL_NONE;
-        $tokenValue = null;
-        $this->tokenPos = -1;
-
-        // Keep stack of start and end attributes
-        $this->tokenStartStack = [];
-        $this->tokenEndStack = [0];
-
-        // Start off in the initial state and keep a stack of previous states
-        $state = 0;
-        $stateStack = [$state];
-
-        // Semantic value stack (contains values of tokens and semantic action results)
-        $this->semStack = [];
-
-        // Current position in the stack(s)
-        $stackPos = 0;
-
-        $this->errorState = 0;
-
-        // Parser tables are read on every iteration: local variables are cheaper to access than properties.
-        $tokens = $this->tokens;
-        $dropTokens = $this->dropTokens;
-        $phpTokenToSymbol = $this->phpTokenToSymbol;
-        $actionBase = $this->actionBase;
-        $actionTableSize = $this->actionTableSize;
-        $actionCheck = $this->actionCheck;
-        $actionTable = $this->action;
-        $defaultAction = $this->defaultAction;
-        $numNonLeafStates = $this->numNonLeafStates;
-        $YY2TBLSTATE = $this->YY2TBLSTATE;
-        $actionDefault = $this->actionDefault;
-        $ruleToLength = $this->ruleToLength;
-        $reduceCallbacks = $this->reduceCallbacks;
-        $ruleToNonTerminal = $this->ruleToNonTerminal;
-        $gotoBase = $this->gotoBase;
-        $gotoCheck = $this->gotoCheck;
-        $gotoTable = $this->goto;
-        $gotoDefault = $this->gotoDefault;
-        $unexpectedTokenRule = $this->unexpectedTokenRule;
-        $errorSymbol = $this->errorSymbol;
-
-        for (;;) {
-            //$this->traceNewState($state, $symbol);
-
-            if ($actionBase[$state] === 0) {
-                $rule = $actionDefault[$state];
-            } else {
-                if ($symbol === self::SYMBOL_NONE) {
-                    do {
-                        $token = $tokens[++$this->tokenPos];
-                        $tokenId = $token->id;
-                    } while (isset($dropTokens[$tokenId]));
-
-                    // Map the lexer token id to the internally used symbols.
-                    $tokenValue = $token->text;
-                    if (!isset($phpTokenToSymbol[$tokenId])) {
-                        throw new \RangeException(sprintf(
-                            'The lexer returned an invalid token (id=%d, value=%s)',
-                            $tokenId, $tokenValue
-                        ));
-                    }
-                    $symbol = $phpTokenToSymbol[$tokenId];
-
-                    //$this->traceRead($symbol);
-                }
-
-                $idx = $actionBase[$state] + $symbol;
-                // The check table is a list, so a lookup outside of it finds no entry, like the bounds checks
-                if ((($actionCheck[$idx] ?? -1) === $symbol
-                     || ($state < $YY2TBLSTATE
-                         && ($actionCheck[$idx = $actionBase[$state + $numNonLeafStates] + $symbol] ?? -1) === $symbol))
-                    && ($action = $actionTable[$idx]) !== $defaultAction) {
-                    /*
-                     * >= numNonLeafStates: shift and reduce
-                     * > 0: shift
-                     * = 0: accept
-                     * < 0: reduce
-                     * = -YYUNEXPECTED: error
-                     */
-                    if ($action > 0) {
-                        /* shift */
-                        //$this->traceShift($symbol);
-
-                        ++$stackPos;
-                        $stateStack[$stackPos] = $state = $action;
-                        $this->semStack[$stackPos] = $tokenValue;
-                        $this->tokenStartStack[$stackPos] = $this->tokenPos;
-                        $this->tokenEndStack[$stackPos] = $this->tokenPos;
-                        $symbol = self::SYMBOL_NONE;
-
-                        if ($this->errorState) {
-                            --$this->errorState;
-                        }
-
-                        if ($action < $numNonLeafStates) {
-                            continue;
-                        }
-
-                        /* $yyn >= numNonLeafStates means shift-and-reduce */
-                        $rule = $action - $numNonLeafStates;
-                    } else {
-                        $rule = -$action;
-                    }
-                } else {
-                    $rule = $actionDefault[$state];
-                }
-            }
-
-            for (;;) {
-                if ($rule === 0) {
-                    /* accept */
-                    //$this->traceAccept();
-                    return $this->semValue;
-                }
-                if ($rule !== $unexpectedTokenRule) {
-                    /* reduce */
-                    //$this->traceReduce($rule);
-
-                    $ruleLength = $ruleToLength[$rule];
-                    try {
-                        $callback = $reduceCallbacks[$rule];
-                        if ($callback !== null) {
-                            $callback($this, $stackPos);
-                        } elseif ($ruleLength > 1) {
-                            $this->semValue = $this->semStack[$stackPos - $ruleLength + 1];
-                        }
-                    } catch (Error $e) {
-                        if (-1 === $e->getStartLine()) {
-                            $e->setStartLine($tokens[$this->tokenPos]->line);
-                        }
-
-                        $this->emitError($e);
-                        // Can't recover from this type of error
-                        return null;
-                    }
-
-                    /* Goto - shift nonterminal */
-                    $stackPos -= $ruleLength;
-                    $nonTerminal = $ruleToNonTerminal[$rule];
-                    $idx = $gotoBase[$nonTerminal] + $stateStack[$stackPos];
-                    if (($gotoCheck[$idx] ?? -1) === $nonTerminal) {
-                        $state = $gotoTable[$idx];
-                    } else {
-                        $state = $gotoDefault[$nonTerminal];
-                    }
-
-                    if ($ruleLength === 1) {
-                        // The nonterminal replaces its only symbol, which has the same start and end,
-                        // and without an action also the same value.
-                        ++$stackPos;
-                        $stateStack[$stackPos] = $state;
-                        if ($callback !== null) {
-                            $this->semStack[$stackPos] = $this->semValue;
-                        }
-                    } else {
-                        $lastTokenEnd = $this->tokenEndStack[$stackPos + $ruleLength];
-                        ++$stackPos;
-                        $stateStack[$stackPos]     = $state;
-                        $this->semStack[$stackPos] = $this->semValue;
-                        $this->tokenEndStack[$stackPos] = $lastTokenEnd;
-                        if ($ruleLength === 0) {
-                            // Empty productions use the start attributes of the lookahead token.
-                            $this->tokenStartStack[$stackPos] = $this->tokenPos;
-                        }
-                    }
-                } else {
-                    /* error */
-                    switch ($this->errorState) {
-                        case 0:
-                            $msg = $this->getErrorMessage($symbol, $state);
-                            $this->emitError(new Error($msg, $this->getAttributesForToken($this->tokenPos)));
-                            // Break missing intentionally
-                            // no break
-                        case 1:
-                        case 2:
-                            $this->errorState = 3;
-
-                            // Pop until error-expecting state uncovered
-                            while (!(
-                                (($idx = $actionBase[$state] + $errorSymbol) >= 0
-                                    && $idx < $actionTableSize && $actionCheck[$idx] === $errorSymbol)
-                                || ($state < $YY2TBLSTATE
-                                    && ($idx = $actionBase[$state + $numNonLeafStates] + $errorSymbol) >= 0
-                                    && $idx < $actionTableSize && $actionCheck[$idx] === $errorSymbol)
-                            ) || ($action = $actionTable[$idx]) === $defaultAction) { // Not totally sure about this
-                                if ($stackPos <= 0) {
-                                    // Could not recover from error
-                                    return null;
-                                }
-                                $state = $stateStack[--$stackPos];
-                                //$this->tracePop($state);
-                            }
-
-                            //$this->traceShift($this->errorSymbol);
-                            ++$stackPos;
-                            $stateStack[$stackPos] = $state = $action;
-
-                            // We treat the error symbol as being empty, so we reset the end attributes
-                            // to the end attributes of the last non-error symbol
-                            $this->tokenStartStack[$stackPos] = $this->tokenPos;
-                            $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1];
-                            break;
-
-                        case 3:
-                            if ($symbol === 0) {
-                                // Reached EOF without recovering from error
-                                return null;
-                            }
-
-                            //$this->traceDiscard($symbol);
-                            $symbol = self::SYMBOL_NONE;
-                            break 2;
-                    }
-                }
-
-                if ($state < $numNonLeafStates) {
-                    break;
-                }
-
-                /* >= numNonLeafStates means shift-and-reduce */
-                $rule = $state - $numNonLeafStates;
-            }
-        }
-    }
+    abstract protected function doParse(): ?array;
 
     protected function emitError(Error $error): void {
         $this->errorHandler->handleError($error);

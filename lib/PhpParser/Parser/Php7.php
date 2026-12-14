@@ -1074,1854 +1074,2401 @@ class Php7 extends \PhpParser\ParserAbstract
            -1,   -1,   -1,   -1,  107,  107
     );
 
-    protected array $gotoBase = array(
-            0,    0, -337,    0,    0,  173,  244,  253,  170,   10,
-            0,    0, -101, -147,  -78, -186,  129,   80,  138,   66,
-          116,    0,   62,  159,  204,  289,  207,  231,  143,  161,
-            0,   70,    0,    0,    0,  117,    0,  134,    0,  140,
-            0,   69,   -1,  238,    0,  270, -384,    0, -712,  257,
-          326,    0,    0,    0,    0,    0,  -23,    0,    0,  251,
-            0,    0,  357,    0,  186,  -10,  -63,    0,    0,    0,
-            0,    0,    0,   -5,    0,    0,  -31,    0,    0, -173,
-          149,   52,   53,  120, -286,   17, -721,    0,    0,   40,
-            0,    0,  136,  -82,    0,    0,   81, -476,    0,   98,
-            0,    0,    0,  321,  380,    0,    0,  452,  141,    0,
-          119,    0,    0,  158,   14,  160,    0,  163,  -37,  -51,
-           21,  166,    0,    0,    0,    0,    0,    0,    0,  167,
-           16,    0,  131,  162,    0,   67,    0,    0,    0,    0,
-            0,    0,    0,    0,    0,    0,    0,  -95,    0,    0,
-           86,    0,    0,    0,    0,    0,  325,  189,   50,   68,
-            0,    0, -142,    0,  194,    0,    0,    0,  118,    0,
-            0,    0,    0,    0,    0,    0,  -21,   39,  157,  250,
-          292,  296,    0,    0,  151,    0,    1,  308,    0,  341,
-          273,    0,    0
-    );
+    /** @return Stmt[]|null */
+    protected function doParse(): ?array {
+        // We start off with no lookahead-token
+        $symbol = self::SYMBOL_NONE;
+        $tokenValue = null;
+        $this->tokenPos = -1;
 
-    protected array $gotoDefault = array(
-        -32768,  525,  752,    7,  753,  948,  828,  837,  589,  543,
-          719,  355,  638,  431, 1349,  924, 1162,  607,  856, 1291,
-         1297,  467,  859,  339,  742,  936,  907,  908,  407,  394,
-          872,  405,  662,  639,  506,  892,  463,  884,  498,  887,
-          462,  896,  166,  427,  523,  900,    6,  903,  571,  934,
-          988,  395,  911,  396,  690,  913,  591,  915,  916,  402,
-          408,  409, 1167,  599,  635,  928,  260,  593,  929,  393,
-          930,  938,  398,  400,  700,  478,  517,  511,  420, 1129,
-          594,  622,  659,  456,  485,  633,  645,  632,  492,  443,
-          425,  338,  972,  980,  499,  476,  994,  357, 1002,  750,
-         1175,  653,  501, 1010,  654, 1017, 1020,  544,  545,  490,
-         1032,  270, 1035,  502, 1045,   26,  680, 1050, 1051,  681,
-          655, 1073,  656,  682,  657, 1075,  475, 1176,  474, 1087,
-         1096,  464, 1099, 1337,  465, 1103,  269, 1106,  283,  426,
-          444, 1112, 1113,   12, 1119,  710,  711,   25,  279,  522,
-         1147,  701,-32768,-32768,-32768,-32768,  461, 1174,  460, 1246,
-         1248,  572,  503, 1266,  300, 1269,  693,  518, 1274,  457,
-         1340,  458,  546,  486,  324,  547, 1384,  314,  342,  321,
-          563,  301,  343,  548,  487, 1346, 1354,  340,   34, 1374,
-         1385,  604,  627
-    );
+        // Keep stack of start and end attributes
+        $this->tokenStartStack = [];
+        $this->tokenEndStack = [0];
 
-    protected array $ruleToNonTerminal = array(
-            0,    1,    3,    3,    2,    5,    5,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    6,    6,    6,
-            6,    6,    6,    6,    6,    6,    6,    7,    7,    7,
-            7,    7,    7,    7,    7,    8,    8,    9,   10,   11,
-           11,   11,   12,   12,   13,   13,   14,   15,   15,   16,
-           16,   17,   17,   18,   18,   21,   21,   22,   23,   23,
-           24,   24,    4,    4,    4,    4,    4,    4,    4,    4,
-            4,    4,    4,    4,   29,   29,   30,   30,   32,   34,
-           34,   28,   36,   36,   33,   38,   38,   35,   35,   37,
-           37,   39,   39,   31,   40,   40,   41,   43,   44,   44,
-           45,   45,   46,   46,   48,   47,   47,   47,   47,   49,
-           49,   49,   49,   49,   49,   49,   49,   49,   49,   49,
-           49,   49,   49,   49,   49,   49,   49,   49,   49,   49,
-           49,   49,   49,   25,   25,   50,   69,   69,   72,   72,
-           71,   70,   70,   63,   75,   75,   76,   76,   77,   77,
-           78,   78,   79,   79,   80,   80,   80,   80,   26,   26,
-           27,   27,   27,   27,   27,   88,   88,   90,   90,   83,
-           83,   91,   91,   92,   92,   92,   84,   84,   87,   87,
-           85,   85,   93,   94,   94,   57,   57,   65,   65,   68,
-           68,   68,   67,   95,   95,   96,   58,   58,   58,   58,
-           97,   97,   98,   98,   99,   99,  100,  101,  101,  102,
-          102,  103,  103,   55,   55,   51,   51,  105,   53,   53,
-          106,   52,   52,   54,   54,   64,   64,   64,   64,   81,
-           81,  109,  109,  111,  111,  112,  112,  112,  112,  112,
-          112,  112,  112,  110,  110,  110,  115,  115,  115,  115,
-           89,   89,  118,  118,  118,  119,  119,  116,  116,  120,
-          120,  122,  122,  123,  123,  117,  124,  124,  121,  125,
-          125,  125,  125,  113,  113,   82,   82,   82,   20,   20,
-          127,  127,  127,  128,  128,  128,  126,  126,  130,  130,
-          130,  130,  130,  130,  129,  129,   60,  131,  131,  132,
-           61,  134,  134,  135,  135,  136,  136,   86,  137,  137,
-          137,  137,  137,  137,  137,  142,  142,  143,  143,  144,
-          144,  144,  144,  144,  145,  146,  146,  141,  141,  138,
-          138,  140,  140,  148,  148,  147,  147,  147,  147,  147,
-          147,  147,  147,  147,  147,  139,  149,  149,  151,  150,
-          150,  152,  152,  114,  153,  153,  155,  155,  155,  154,
-          154,   62,  104,  156,  156,   56,   56,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,   42,   42,   42,   42,   42,   42,   42,
-           42,   42,   42,  163,  164,  164,  165,  157,  157,  162,
-          162,  166,  167,  167,  168,  169,  170,  170,  170,  170,
-           19,   19,   73,   73,   73,   73,  158,  158,  158,  158,
-          172,  172,  161,  161,  161,  159,  159,  178,  178,  178,
-          178,  178,  178,  178,  178,  178,  178,  179,  179,  179,
-          108,  181,  181,  181,  181,  160,  160,  160,  160,  160,
-          160,  160,  160,   59,   59,  175,  175,  175,  175,  175,
-          182,  182,  171,  171,  171,  171,  183,  183,  183,  183,
-          183,  183,   74,   74,   66,   66,   66,   66,  133,  133,
-          133,  133,  186,  185,  174,  174,  174,  174,  174,  174,
-          174,  173,  173,  173,  184,  184,  184,  184,  107,  180,
-          188,  188,  187,  187,  189,  189,  189,  189,  189,  189,
-          189,  189,  177,  177,  177,  177,  176,  191,  190,  190,
-          190,  190,  190,  190,  190,  190,  192,  192,  192,  192
-    );
+        // Start off in the initial state and keep a stack of previous states
+        $state = 0;
+        $stateStack = [$state];
 
-    protected array $ruleToLength = array(
-            1,    1,    2,    0,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    1,    1,    0,
-            1,    0,    1,    1,    2,    1,    3,    4,    1,    2,
-            0,    1,    1,    1,    1,    4,    3,    5,    4,    3,
-            4,    1,    3,    4,    1,    1,    8,    7,    2,    3,
-            1,    2,    3,    1,    2,    3,    1,    1,    3,    1,
-            3,    1,    2,    2,    3,    1,    3,    2,    3,    1,
-            3,    3,    2,    0,    1,    1,    1,    1,    1,    3,
-            7,   10,    5,    7,    9,    5,    3,    3,    3,    3,
-            3,    3,    1,    2,    5,    7,    9,    6,    5,    6,
-            3,    2,    1,    1,    1,    1,    0,    2,    1,    3,
-            8,    0,    4,    2,    1,    3,    0,    1,    0,    1,
-            0,    1,    3,    1,    1,    1,    1,    1,    8,    9,
-            7,    8,    7,    6,    8,    0,    2,    0,    2,    1,
-            2,    1,    2,    1,    1,    1,    0,    2,    0,    2,
-            0,    2,    2,    1,    3,    1,    4,    1,    4,    1,
-            1,    4,    2,    1,    3,    3,    3,    4,    4,    5,
-            0,    2,    4,    3,    1,    1,    7,    0,    2,    1,
-            3,    3,    4,    1,    4,    0,    2,    5,    0,    2,
-            6,    0,    2,    0,    3,    1,    2,    1,    1,    2,
-            0,    1,    3,    0,    2,    1,    1,    1,    1,    1,
-            1,    1,    1,    7,    9,    6,    1,    2,    1,    1,
-            1,    1,    1,    1,    1,    1,    3,    3,    3,    1,
-            3,    3,    3,    3,    3,    1,    3,    3,    1,    1,
-            2,    1,    1,    0,    1,    0,    2,    2,    2,    4,
-            2,    4,    4,    3,    1,    3,    1,    3,    2,    2,
-            1,    1,    3,    3,    1,    1,    2,    3,    1,    1,
-            2,    3,    1,    1,    3,    2,    0,    1,    5,    5,
-            6,   10,    3,    5,    1,    1,    3,    0,    2,    4,
-            5,    4,    4,    4,    3,    1,    1,    1,    1,    1,
-            1,    0,    1,    1,    2,    1,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    2,    1,    3,    1,    1,
-            3,    0,    2,    0,    5,    8,    1,    3,    3,    0,
-            2,    2,    2,    3,    1,    0,    1,    1,    3,    3,
-            3,    4,    4,    1,    1,    2,    2,    3,    3,    3,
-            3,    3,    3,    3,    3,    3,    3,    3,    3,    3,
-            2,    2,    2,    2,    3,    3,    3,    3,    3,    3,
-            3,    3,    3,    3,    3,    3,    3,    3,    3,    3,
-            3,    3,    2,    2,    2,    2,    3,    3,    3,    3,
-            3,    3,    3,    3,    3,    3,    3,    5,    4,    3,
-            4,    4,    2,    2,    4,    2,    2,    2,    2,    2,
-            2,    2,    2,    2,    2,    2,    2,    1,    3,    2,
-            1,    2,    4,    2,    2,    8,    9,    8,    9,    9,
-           10,    9,   10,    8,    3,    2,    2,    1,    1,    0,
-            4,    2,    1,    3,    2,    1,    2,    2,    2,    4,
-            1,    1,    1,    1,    1,    1,    1,    1,    3,    1,
-            1,    1,    0,    1,    1,    0,    1,    1,    1,    1,
-            1,    1,    1,    1,    1,    1,    1,    3,    5,    3,
-            3,    4,    1,    1,    3,    1,    1,    1,    1,    1,
-            3,    2,    3,    0,    1,    1,    3,    1,    1,    1,
-            1,    1,    1,    3,    1,    1,    1,    4,    4,    1,
-            4,    4,    0,    1,    1,    1,    3,    3,    1,    4,
-            2,    2,    1,    3,    1,    4,    4,    3,    3,    3,
-            3,    1,    3,    1,    1,    3,    1,    1,    4,    1,
-            1,    1,    3,    1,    1,    2,    1,    3,    4,    3,
-            2,    0,    2,    2,    1,    2,    1,    1,    1,    4,
-            3,    3,    3,    3,    6,    3,    1,    1,    2,    1
-    );
+        // Semantic value stack (contains values of tokens and semantic action results)
+        $semStack = [];
+        $semValue = null;
 
-    protected function initReduceCallbacks(): void {
-        $this->reduceCallbacks = [
-            0 => null,
-            1 => static function ($self, $stackPos) {
-                 $self->semValue = $self->handleNamespaces($self->semStack[$stackPos-(1-1)]);
-            },
-            2 => static function ($self, $stackPos) {
-                 if ($self->semStack[$stackPos-(2-2)] !== null) { $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; } $self->semValue = $self->semStack[$stackPos-(2-1)];;
-            },
-            3 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            4 => static function ($self, $stackPos) {
-                 $nop = $self->maybeCreateZeroLengthNop($self->tokenPos);;
-            if ($nop !== null) { $self->semStack[$stackPos-(1-1)][] = $nop; } $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            5 => null,
-            6 => null,
-            7 => null,
-            8 => null,
-            9 => null,
-            10 => null,
-            11 => null,
-            12 => null,
-            13 => null,
-            14 => null,
-            15 => null,
-            16 => null,
-            17 => null,
-            18 => null,
-            19 => null,
-            20 => null,
-            21 => null,
-            22 => null,
-            23 => null,
-            24 => null,
-            25 => null,
-            26 => null,
-            27 => null,
-            28 => null,
-            29 => null,
-            30 => null,
-            31 => null,
-            32 => null,
-            33 => null,
-            34 => null,
-            35 => null,
-            36 => null,
-            37 => null,
-            38 => null,
-            39 => null,
-            40 => null,
-            41 => null,
-            42 => null,
-            43 => null,
-            44 => null,
-            45 => null,
-            46 => null,
-            47 => null,
-            48 => null,
-            49 => null,
-            50 => null,
-            51 => null,
-            52 => null,
-            53 => null,
-            54 => null,
-            55 => null,
-            56 => null,
-            57 => null,
-            58 => null,
-            59 => null,
-            60 => null,
-            61 => null,
-            62 => null,
-            63 => null,
-            64 => null,
-            65 => null,
-            66 => null,
-            67 => null,
-            68 => null,
-            69 => null,
-            70 => null,
-            71 => null,
-            72 => null,
-            73 => null,
-            74 => null,
-            75 => null,
-            76 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)]; if ($self->semValue === "<?=") $self->emitError(new Error('Cannot use "<?=" as an identifier', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])));
-            },
-            77 => null,
-            78 => null,
-            79 => null,
-            80 => null,
-            81 => null,
-            82 => null,
-            83 => null,
-            84 => null,
-            85 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            86 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            87 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            88 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            89 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            90 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            91 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            92 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            93 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            94 => null,
-            95 => static function ($self, $stackPos) {
-                 $self->semValue = new Name(substr($self->semStack[$stackPos-(1-1)], 1), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            96 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable(substr($self->semStack[$stackPos-(1-1)], 1), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            97 => static function ($self, $stackPos) {
-                 /* nothing */
-            },
-            98 => static function ($self, $stackPos) {
-                 /* nothing */
-            },
-            99 => static function ($self, $stackPos) {
-                 /* nothing */
-            },
-            100 => static function ($self, $stackPos) {
-                 $self->emitError(new Error('A trailing comma is not allowed here', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])));
-            },
-            101 => null,
-            102 => null,
-            103 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Attribute($self->semStack[$stackPos-(1-1)], [], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            104 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Attribute($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            105 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            106 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            107 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\AttributeGroup($self->semStack[$stackPos-(4-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            108 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            109 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            110 => static function ($self, $stackPos) {
-                 $self->semValue = [];
-            },
-            111 => null,
-            112 => null,
-            113 => null,
-            114 => null,
-            115 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\HaltCompiler($self->handleHaltCompiler(), $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            116 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Namespace_($self->semStack[$stackPos-(3-2)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            $self->semValue->setAttribute('kind', Stmt\Namespace_::KIND_SEMICOLON);
-            $self->checkNamespace($self->semValue);
-            },
-            117 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Namespace_($self->semStack[$stackPos-(5-2)], $self->semStack[$stackPos-(5-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            $self->semValue->setAttribute('kind', Stmt\Namespace_::KIND_BRACED);
-            $self->checkNamespace($self->semValue);
-            },
-            118 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Namespace_(null, $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            $self->semValue->setAttribute('kind', Stmt\Namespace_::KIND_BRACED);
-            $self->checkNamespace($self->semValue);
-            },
-            119 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Use_($self->semStack[$stackPos-(3-2)], Stmt\Use_::TYPE_NORMAL, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            120 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Use_($self->semStack[$stackPos-(4-3)], $self->semStack[$stackPos-(4-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            121 => null,
-            122 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Const_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]), []);
-            },
-            123 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Const_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(4-1)]);
-            $self->checkConstantAttributes($self->semValue);
-            },
-            124 => static function ($self, $stackPos) {
-                 $self->semValue = Stmt\Use_::TYPE_FUNCTION;
-            },
-            125 => static function ($self, $stackPos) {
-                 $self->semValue = Stmt\Use_::TYPE_CONSTANT;
-            },
-            126 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\GroupUse($self->semStack[$stackPos-(8-3)], $self->semStack[$stackPos-(8-6)], $self->semStack[$stackPos-(8-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            },
-            127 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\GroupUse($self->semStack[$stackPos-(7-2)], $self->semStack[$stackPos-(7-5)], Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            },
-            128 => null,
-            129 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            130 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            131 => null,
-            132 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            133 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            134 => null,
-            135 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            136 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            137 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(1-1));
-            },
-            138 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(3-3));
-            },
-            139 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(1-1));
-            },
-            140 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(3-3));
-            },
-            141 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)]; $self->semValue->type = Stmt\Use_::TYPE_NORMAL;
-            },
-            142 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)]; $self->semValue->type = $self->semStack[$stackPos-(2-1)];
-            },
-            143 => null,
-            144 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            145 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            146 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Const_($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            147 => null,
-            148 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            149 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            150 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Const_(new Node\Identifier($self->semStack[$stackPos-(3-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)],  $self->tokenEndStack[$stackPos-(3-1)])), $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            151 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Const_(new Node\Identifier($self->semStack[$stackPos-(3-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)],  $self->tokenEndStack[$stackPos-(3-1)])), $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            152 => static function ($self, $stackPos) {
-                 if ($self->semStack[$stackPos-(2-2)] !== null) { $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; } $self->semValue = $self->semStack[$stackPos-(2-1)];;
-            },
-            153 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            154 => static function ($self, $stackPos) {
-                 $nop = $self->maybeCreateZeroLengthNop($self->tokenPos);;
-            if ($nop !== null) { $self->semStack[$stackPos-(1-1)][] = $nop; } $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            155 => null,
-            156 => null,
-            157 => null,
-            158 => static function ($self, $stackPos) {
-                 throw new Error('__HALT_COMPILER() can only be used from the outermost scope', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            159 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Block($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            160 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\If_($self->semStack[$stackPos-(7-3)], ['stmts' => $self->semStack[$stackPos-(7-5)], 'elseifs' => $self->semStack[$stackPos-(7-6)], 'else' => $self->semStack[$stackPos-(7-7)]], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            },
-            161 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\If_($self->semStack[$stackPos-(10-3)], ['stmts' => $self->semStack[$stackPos-(10-6)], 'elseifs' => $self->semStack[$stackPos-(10-7)], 'else' => $self->semStack[$stackPos-(10-8)]], $self->getAttributes($self->tokenStartStack[$stackPos-(10-1)], $self->tokenEndStack[$stackPos]));
-            },
-            162 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\While_($self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            163 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Do_($self->semStack[$stackPos-(7-5)], $self->semStack[$stackPos-(7-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            },
-            164 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\For_(['init' => $self->semStack[$stackPos-(9-3)], 'cond' => $self->semStack[$stackPos-(9-5)], 'loop' => $self->semStack[$stackPos-(9-7)], 'stmts' => $self->semStack[$stackPos-(9-9)]], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            165 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Switch_($self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            166 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Break_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            167 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Continue_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            168 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Return_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            169 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Global_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            170 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Static_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            171 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Echo_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            172 => static function ($self, $stackPos) {
+        // Current position in the stack(s)
+        $stackPos = 0;
 
-        $self->semValue = new Stmt\InlineHTML($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-        $self->semValue->setAttribute('hasLeadingNewline', $self->inlineHtmlHasLeadingNewline($stackPos-(1-1)));
+        $this->errorState = 0;
 
-            },
-            173 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Expression($self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            174 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Unset_($self->semStack[$stackPos-(5-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            175 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Foreach_($self->semStack[$stackPos-(7-3)], $self->semStack[$stackPos-(7-5)][0], ['keyVar' => null, 'byRef' => $self->semStack[$stackPos-(7-5)][1], 'stmts' => $self->semStack[$stackPos-(7-7)]], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            },
-            176 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Foreach_($self->semStack[$stackPos-(9-3)], $self->semStack[$stackPos-(9-7)][0], ['keyVar' => $self->semStack[$stackPos-(9-5)], 'byRef' => $self->semStack[$stackPos-(9-7)][1], 'stmts' => $self->semStack[$stackPos-(9-9)]], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            177 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Foreach_($self->semStack[$stackPos-(6-3)], new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(6-4)],  $self->tokenEndStack[$stackPos-(6-4)])), ['stmts' => $self->semStack[$stackPos-(6-6)]], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos]));
-            },
-            178 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Declare_($self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            179 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TryCatch($self->semStack[$stackPos-(6-3)], $self->semStack[$stackPos-(6-5)], $self->semStack[$stackPos-(6-6)], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos])); $self->checkTryCatch($self->semValue);
-            },
-            180 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Goto_($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            181 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Label($self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            182 => static function ($self, $stackPos) {
-                 $self->semValue = null; /* means: no statement */
-            },
-            183 => null,
-            184 => static function ($self, $stackPos) {
-                 $self->semValue = $self->maybeCreateNop($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]);
-            },
-            185 => static function ($self, $stackPos) {
-                 if ($self->semStack[$stackPos-(1-1)] instanceof Stmt\Block) { $self->semValue = $self->semStack[$stackPos-(1-1)]->stmts; } else if ($self->semStack[$stackPos-(1-1)] === null) { $self->semValue = []; } else { $self->semValue = [$self->semStack[$stackPos-(1-1)]]; };
-            },
-            186 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            187 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            188 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            189 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            190 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Catch_($self->semStack[$stackPos-(8-3)], $self->semStack[$stackPos-(8-4)], $self->semStack[$stackPos-(8-7)], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            },
-            191 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            192 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Finally_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            193 => null,
-            194 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            195 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            196 => static function ($self, $stackPos) {
-                 $self->semValue = false;
-            },
-            197 => static function ($self, $stackPos) {
-                 $self->semValue = true;
-            },
-            198 => static function ($self, $stackPos) {
-                 $self->semValue = false;
-            },
-            199 => static function ($self, $stackPos) {
-                 $self->semValue = true;
-            },
-            200 => static function ($self, $stackPos) {
-                 $self->semValue = false;
-            },
-            201 => static function ($self, $stackPos) {
-                 $self->semValue = true;
-            },
-            202 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            203 => static function ($self, $stackPos) {
-                 $self->semValue = [];
-            },
-            204 => null,
-            205 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            206 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            207 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            208 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Function_($self->semStack[$stackPos-(8-3)], ['byRef' => $self->semStack[$stackPos-(8-2)], 'params' => $self->semStack[$stackPos-(8-5)], 'returnType' => $self->semStack[$stackPos-(8-7)], 'stmts' => $self->semStack[$stackPos-(8-8)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            },
-            209 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Function_($self->semStack[$stackPos-(9-4)], ['byRef' => $self->semStack[$stackPos-(9-3)], 'params' => $self->semStack[$stackPos-(9-6)], 'returnType' => $self->semStack[$stackPos-(9-8)], 'stmts' => $self->semStack[$stackPos-(9-9)], 'attrGroups' => $self->semStack[$stackPos-(9-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            210 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Class_($self->semStack[$stackPos-(7-2)], ['type' => $self->semStack[$stackPos-(7-1)], 'extends' => $self->semStack[$stackPos-(7-3)], 'implements' => $self->semStack[$stackPos-(7-4)], 'stmts' => $self->semStack[$stackPos-(7-6)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkClass($self->semValue, $stackPos-(7-2));
-            },
-            211 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Class_($self->semStack[$stackPos-(8-3)], ['type' => $self->semStack[$stackPos-(8-2)], 'extends' => $self->semStack[$stackPos-(8-4)], 'implements' => $self->semStack[$stackPos-(8-5)], 'stmts' => $self->semStack[$stackPos-(8-7)], 'attrGroups' => $self->semStack[$stackPos-(8-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkClass($self->semValue, $stackPos-(8-3));
-            },
-            212 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Interface_($self->semStack[$stackPos-(7-3)], ['extends' => $self->semStack[$stackPos-(7-4)], 'stmts' => $self->semStack[$stackPos-(7-6)], 'attrGroups' => $self->semStack[$stackPos-(7-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkInterface($self->semValue, $stackPos-(7-3));
-            },
-            213 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Trait_($self->semStack[$stackPos-(6-3)], ['stmts' => $self->semStack[$stackPos-(6-5)], 'attrGroups' => $self->semStack[$stackPos-(6-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos]));
-            },
-            214 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Enum_($self->semStack[$stackPos-(8-3)], ['scalarType' => $self->semStack[$stackPos-(8-4)], 'implements' => $self->semStack[$stackPos-(8-5)], 'stmts' => $self->semStack[$stackPos-(8-7)], 'attrGroups' => $self->semStack[$stackPos-(8-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkEnum($self->semValue, $stackPos-(8-3));
-            },
-            215 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            216 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            217 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            218 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            219 => static function ($self, $stackPos) {
-                 $self->semValue = 0;
-            },
-            220 => null,
-            221 => null,
-            222 => static function ($self, $stackPos) {
-                 $self->checkClassModifier($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $stackPos-(2-2)); $self->semValue = $self->semStack[$stackPos-(2-1)] | $self->semStack[$stackPos-(2-2)];
-            },
-            223 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::ABSTRACT;
-            },
-            224 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::FINAL;
-            },
-            225 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::READONLY;
-            },
-            226 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            227 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            228 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            229 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            230 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            231 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            232 => null,
-            233 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            234 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            235 => null,
-            236 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            237 => null,
-            238 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            239 => static function ($self, $stackPos) {
-                 if ($self->semStack[$stackPos-(1-1)] instanceof Stmt\Block) { $self->semValue = $self->semStack[$stackPos-(1-1)]->stmts; } else if ($self->semStack[$stackPos-(1-1)] === null) { $self->semValue = []; } else { $self->semValue = [$self->semStack[$stackPos-(1-1)]]; };
-            },
-            240 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            241 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            242 => null,
-            243 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            244 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            245 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\DeclareItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            246 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            247 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-3)];
-            },
-            248 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            249 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(5-3)];
-            },
-            250 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            251 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            252 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Case_($self->semStack[$stackPos-(4-2)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            253 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Case_(null, $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            254 => null,
-            255 => null,
-            256 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Match_($self->semStack[$stackPos-(7-3)], $self->semStack[$stackPos-(7-6)], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]));
-            },
-            257 => static function ($self, $stackPos) {
-                 $self->semValue = [];
-            },
-            258 => null,
-            259 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            260 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            261 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\MatchArm($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            262 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\MatchArm(null, $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            263 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            264 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            265 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            266 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            267 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\ElseIf_($self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            268 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            269 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            270 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\ElseIf_($self->semStack[$stackPos-(6-3)], $self->semStack[$stackPos-(6-6)], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos])); $self->fixupAlternativeElse($self->semValue);
-            },
-            271 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            272 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Else_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            273 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            274 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Else_($self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->fixupAlternativeElse($self->semValue);
-            },
-            275 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)], false);
-            },
-            276 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(2-2)], true);
-            },
-            277 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)], false);
-            },
-            278 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->fixupArrayDestructuring($self->semStack[$stackPos-(1-1)]), false);
-            },
-            279 => null,
-            280 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            281 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            282 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            283 => static function ($self, $stackPos) {
-                 $self->semValue = 0;
-            },
-            284 => static function ($self, $stackPos) {
-                 $self->checkModifier($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $stackPos-(2-2)); $self->semValue = $self->semStack[$stackPos-(2-1)] | $self->semStack[$stackPos-(2-2)];
-            },
-            285 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PUBLIC;
-            },
-            286 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PROTECTED;
-            },
-            287 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PRIVATE;
-            },
-            288 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PUBLIC_SET;
-            },
-            289 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PROTECTED_SET;
-            },
-            290 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PRIVATE_SET;
-            },
-            291 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::READONLY;
-            },
-            292 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::FINAL;
-            },
-            293 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Param($self->semStack[$stackPos-(7-6)], null, $self->semStack[$stackPos-(7-3)], $self->semStack[$stackPos-(7-4)], $self->semStack[$stackPos-(7-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(7-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(7-2)], $self->semStack[$stackPos-(7-1)], $self->semStack[$stackPos-(7-7)]);
-            $self->checkParam($self->semValue);
-            $self->addPropertyNameToHooks($self->semValue);
-            },
-            294 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Param($self->semStack[$stackPos-(9-6)], $self->semStack[$stackPos-(9-8)], $self->semStack[$stackPos-(9-3)], $self->semStack[$stackPos-(9-4)], $self->semStack[$stackPos-(9-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(9-2)], $self->semStack[$stackPos-(9-1)], $self->semStack[$stackPos-(9-9)]);
-            $self->checkParam($self->semValue);
-            $self->addPropertyNameToHooks($self->semValue);
-            },
-            295 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Param(new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos])), null, $self->semStack[$stackPos-(6-3)], $self->semStack[$stackPos-(6-4)], $self->semStack[$stackPos-(6-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(6-2)], $self->semStack[$stackPos-(6-1)]);
-            },
-            296 => null,
-            297 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\NullableType($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            298 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UnionType($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            299 => null,
-            300 => null,
-            301 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Name('static', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            302 => static function ($self, $stackPos) {
-                 $self->semValue = $self->handleBuiltinTypes($self->semStack[$stackPos-(1-1)]);
-            },
-            303 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier('array', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            304 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Identifier('callable', $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            305 => null,
-            306 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            307 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)]);
-            },
-            308 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            309 => null,
-            310 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            311 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)]);
-            },
-            312 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            313 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)]);
-            },
-            314 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            315 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\IntersectionType($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            316 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)]);
-            },
-            317 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            318 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\IntersectionType($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            319 => null,
-            320 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\NullableType($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            321 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UnionType($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            322 => null,
-            323 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            324 => null,
-            325 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            326 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(2-2)];
-            },
-            327 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            328 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            329 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            330 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            331 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-2)];
-            },
-            332 => static function ($self, $stackPos) {
-                 $self->semValue = array(new Node\Arg($self->semStack[$stackPos-(4-2)], false, false, $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos])));
-            },
-            333 => static function ($self, $stackPos) {
-                 $self->semValue = array(new Node\Arg($self->semStack[$stackPos-(3-1)], false, false, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)],  $self->tokenEndStack[$stackPos-(3-1)])), $self->semStack[$stackPos-(3-3)]);
-            },
-            334 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            335 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            336 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            337 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            338 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Arg($self->semStack[$stackPos-(2-2)], true, false, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            339 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Arg($self->semStack[$stackPos-(2-2)], false, true, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            340 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\VariadicPlaceholder($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            341 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArgPlaceholder(null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            342 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Arg($self->semStack[$stackPos-(3-3)], false, false, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(3-1)]);
-            },
-            343 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArgPlaceholder($self->semStack[$stackPos-(3-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            344 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Arg($self->semStack[$stackPos-(1-1)], false, false, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            345 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            346 => null,
-            347 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            348 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            349 => null,
-            350 => null,
-            351 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            352 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            353 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\StaticVar($self->semStack[$stackPos-(1-1)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            354 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\StaticVar($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            355 => static function ($self, $stackPos) {
-                 if ($self->semStack[$stackPos-(2-2)] !== null) { $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)]; } else { $self->semValue = $self->semStack[$stackPos-(2-1)]; }
-            },
-            356 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            357 => static function ($self, $stackPos) {
-                 $nop = $self->maybeCreateZeroLengthNop($self->tokenPos);;
-            if ($nop !== null) { $self->semStack[$stackPos-(1-1)][] = $nop; } $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            358 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\Property($self->semStack[$stackPos-(5-2)], $self->semStack[$stackPos-(5-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-1)]);
-            },
-            359 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\ClassConst($self->semStack[$stackPos-(5-4)], $self->semStack[$stackPos-(5-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(5-1)]);
-            $self->checkClassConst($self->semValue, $stackPos-(5-2));
-            },
-            360 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\ClassConst($self->semStack[$stackPos-(6-5)], $self->semStack[$stackPos-(6-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos]), $self->semStack[$stackPos-(6-1)], $self->semStack[$stackPos-(6-4)]);
-            $self->checkClassConst($self->semValue, $stackPos-(6-2));
-            },
-            361 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\ClassMethod($self->semStack[$stackPos-(10-5)], ['type' => $self->semStack[$stackPos-(10-2)], 'byRef' => $self->semStack[$stackPos-(10-4)], 'params' => $self->semStack[$stackPos-(10-7)], 'returnType' => $self->semStack[$stackPos-(10-9)], 'stmts' => $self->semStack[$stackPos-(10-10)], 'attrGroups' => $self->semStack[$stackPos-(10-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(10-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkClassMethod($self->semValue, $stackPos-(10-2));
-            },
-            362 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUse($self->semStack[$stackPos-(3-2)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            363 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\EnumCase($self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-4)], $self->semStack[$stackPos-(5-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            364 => static function ($self, $stackPos) {
-                 $self->semValue = null; /* will be skipped */
-            },
-            365 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            366 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            367 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            368 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            369 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUseAdaptation\Precedence($self->semStack[$stackPos-(4-1)][0], $self->semStack[$stackPos-(4-1)][1], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            370 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUseAdaptation\Alias($self->semStack[$stackPos-(5-1)][0], $self->semStack[$stackPos-(5-1)][1], $self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            371 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUseAdaptation\Alias($self->semStack[$stackPos-(4-1)][0], $self->semStack[$stackPos-(4-1)][1], $self->semStack[$stackPos-(4-3)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            372 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUseAdaptation\Alias($self->semStack[$stackPos-(4-1)][0], $self->semStack[$stackPos-(4-1)][1], null, $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            373 => static function ($self, $stackPos) {
-                 $self->semValue = new Stmt\TraitUseAdaptation\Alias($self->semStack[$stackPos-(4-1)][0], $self->semStack[$stackPos-(4-1)][1], null, $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            374 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)]);
-            },
-            375 => null,
-            376 => static function ($self, $stackPos) {
-                 $self->semValue = array(null, $self->semStack[$stackPos-(1-1)]);
-            },
-            377 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            378 => null,
-            379 => null,
-            380 => static function ($self, $stackPos) {
-                 $self->semValue = 0;
-            },
-            381 => static function ($self, $stackPos) {
-                 $self->semValue = 0;
-            },
-            382 => null,
-            383 => null,
-            384 => static function ($self, $stackPos) {
-                 $self->checkModifier($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $stackPos-(2-2)); $self->semValue = $self->semStack[$stackPos-(2-1)] | $self->semStack[$stackPos-(2-2)];
-            },
-            385 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PUBLIC;
-            },
-            386 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PROTECTED;
-            },
-            387 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PRIVATE;
-            },
-            388 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PUBLIC_SET;
-            },
-            389 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PROTECTED_SET;
-            },
-            390 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::PRIVATE_SET;
-            },
-            391 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::STATIC;
-            },
-            392 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::ABSTRACT;
-            },
-            393 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::FINAL;
-            },
-            394 => static function ($self, $stackPos) {
-                 $self->semValue = Modifiers::READONLY;
-            },
-            395 => null,
-            396 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            397 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            398 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\VarLikeIdentifier(substr($self->semStack[$stackPos-(1-1)], 1), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            399 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\PropertyItem($self->semStack[$stackPos-(1-1)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            400 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\PropertyItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            401 => static function ($self, $stackPos) {
-                 $self->semValue = [];
-            },
-            402 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            403 => static function ($self, $stackPos) {
-                 $self->semValue = [];
-            },
-            404 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\PropertyHook($self->semStack[$stackPos-(5-4)], $self->semStack[$stackPos-(5-5)], ['flags' => $self->semStack[$stackPos-(5-2)], 'byRef' => $self->semStack[$stackPos-(5-3)], 'params' => [], 'attrGroups' => $self->semStack[$stackPos-(5-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkPropertyHook($self->semValue, null);
-            },
-            405 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\PropertyHook($self->semStack[$stackPos-(8-4)], $self->semStack[$stackPos-(8-8)], ['flags' => $self->semStack[$stackPos-(8-2)], 'byRef' => $self->semStack[$stackPos-(8-3)], 'params' => $self->semStack[$stackPos-(8-6)], 'attrGroups' => $self->semStack[$stackPos-(8-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            $self->checkPropertyHook($self->semValue, $stackPos-(8-5));
-            },
-            406 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            407 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            408 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            409 => static function ($self, $stackPos) {
-                 $self->semValue = 0;
-            },
-            410 => static function ($self, $stackPos) {
-                 $self->checkPropertyHookModifiers($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $stackPos-(2-2)); $self->semValue = $self->semStack[$stackPos-(2-1)] | $self->semStack[$stackPos-(2-2)];
-            },
-            411 => null,
-            412 => null,
-            413 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            414 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            415 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            416 => null,
-            417 => null,
-            418 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Assign($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            419 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Assign($self->fixupArrayDestructuring($self->semStack[$stackPos-(3-1)]), $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            420 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Assign($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            421 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignRef($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            422 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignRef($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            if (!$self->phpVersion->allowsAssignNewByReference()) {
-                $self->emitError(new Error('Cannot assign new by reference', $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos])));
+        // Parser tables are read on every iteration: local variables are cheaper to access than properties.
+        $tokens = $this->tokens;
+        $dropTokens = $this->dropTokens;
+        $phpTokenToSymbol = $this->phpTokenToSymbol;
+        $actionBase = $this->actionBase;
+        $actionTableSize = $this->actionTableSize;
+        $actionCheck = $this->actionCheck;
+        $actionTable = $this->action;
+        $defaultAction = $this->defaultAction;
+        $numNonLeafStates = $this->numNonLeafStates;
+        $YY2TBLSTATE = $this->YY2TBLSTATE;
+        $actionDefault = $this->actionDefault;
+        $gotoCheck = $this->gotoCheck;
+        $gotoTable = $this->goto;
+        $unexpectedTokenRule = $this->unexpectedTokenRule;
+        $errorSymbol = $this->errorSymbol;
+
+        for (;;) {
+            //$this->traceNewState($state, $symbol);
+
+            if ($actionBase[$state] === 0) {
+                $rule = $actionDefault[$state];
+            } else {
+                if ($symbol === self::SYMBOL_NONE) {
+                    do {
+                        $token = $tokens[++$this->tokenPos];
+                        $tokenId = $token->id;
+                    } while (isset($dropTokens[$tokenId]));
+
+                    // Map the lexer token id to the internally used symbols.
+                    $tokenValue = $token->text;
+                    if (!isset($phpTokenToSymbol[$tokenId])) {
+                        throw new \RangeException(sprintf(
+                            'The lexer returned an invalid token (id=%d, value=%s)',
+                            $tokenId, $tokenValue
+                        ));
+                    }
+                    $symbol = $phpTokenToSymbol[$tokenId];
+
+                    //$this->traceRead($symbol);
+                }
+
+                $idx = $actionBase[$state] + $symbol;
+                // The check table is a list, so a lookup outside of it finds no entry, like the bounds checks
+                if ((($actionCheck[$idx] ?? -1) === $symbol
+                     || ($state < $YY2TBLSTATE
+                         && ($actionCheck[$idx = $actionBase[$state + $numNonLeafStates] + $symbol] ?? -1) === $symbol))
+                    && ($action = $actionTable[$idx]) !== $defaultAction) {
+                    /*
+                     * >= numNonLeafStates: shift and reduce
+                     * > 0: shift
+                     * = 0: accept
+                     * < 0: reduce
+                     * = -YYUNEXPECTED: error
+                     */
+                    if ($action > 0) {
+                        /* shift */
+                        //$this->traceShift($symbol);
+
+                        ++$stackPos;
+                        $stateStack[$stackPos] = $state = $action;
+                        $semStack[$stackPos] = $tokenValue;
+                        $this->tokenStartStack[$stackPos] = $this->tokenPos;
+                        $this->tokenEndStack[$stackPos] = $this->tokenPos;
+                        $symbol = self::SYMBOL_NONE;
+
+                        if ($this->errorState) {
+                            --$this->errorState;
+                        }
+
+                        if ($action < $numNonLeafStates) {
+                            continue;
+                        }
+
+                        /* $yyn >= numNonLeafStates means shift-and-reduce */
+                        $rule = $action - $numNonLeafStates;
+                    } else {
+                        $rule = -$action;
+                    }
+                } else {
+                    $rule = $actionDefault[$state];
+                }
             }
 
-            },
-            423 => null,
-            424 => null,
-            425 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\FuncCall(new Node\Name($self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)],  $self->tokenEndStack[$stackPos-(2-1)])), $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            426 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Clone_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            427 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Plus($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            428 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Minus($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            429 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Mul($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            430 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Div($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            431 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Concat($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            432 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Mod($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            433 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\BitwiseAnd($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            434 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\BitwiseOr($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            435 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\BitwiseXor($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            436 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\ShiftLeft($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            437 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\ShiftRight($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            438 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Pow($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            439 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\AssignOp\Coalesce($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            440 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PostInc($self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            441 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PreInc($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            442 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PostDec($self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            443 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PreDec($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            444 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BooleanOr($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            445 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BooleanAnd($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            446 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\LogicalOr($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            447 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\LogicalAnd($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            448 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\LogicalXor($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            449 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BitwiseOr($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            450 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BitwiseAnd($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            451 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BitwiseAnd($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            452 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\BitwiseXor($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            453 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Concat($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            454 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Plus($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            455 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Minus($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            456 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Mul($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            457 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Div($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            458 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Mod($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            459 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\ShiftLeft($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            460 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\ShiftRight($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            461 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Pow($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            462 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\UnaryPlus($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            463 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\UnaryMinus($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            464 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BooleanNot($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            465 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BitwiseNot($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            466 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Identical($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            467 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\NotIdentical($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            468 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Equal($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            469 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\NotEqual($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            470 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Spaceship($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            471 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Smaller($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            472 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\SmallerOrEqual($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            473 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Greater($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            474 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\GreaterOrEqual($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            475 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Instanceof_($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            476 => static function ($self, $stackPos) {
+            for (;;) {
+                if ($rule === 0) {
+                    /* accept */
+                    //$this->traceAccept();
+                    return $semValue;
+                }
+                if ($rule !== $unexpectedTokenRule) {
+                    /* reduce */
+                    //$this->traceReduce($rule);
 
-          $self->semValue = $self->semStack[$stackPos-(3-2)];
-          if ($self->semValue instanceof Expr\ArrowFunction) {
-              $self->parenthesizedArrowFunctions->offsetSet($self->semValue);
-          }
+                    try {
+                        switch ($rule) {
+                            case 1:
+                                $semValue = $this->handleNamespaces($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 525; goto pushState;
+                            case 2:
+                                if ($semStack[$stackPos-(2-2)] !== null) { $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; } $semValue = $semStack[$stackPos-(2-1)];;
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 7; goto pushState;
+                            case 3:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 7; goto pushState;
+                            case 4:
+                                $nop = $this->maybeCreateZeroLengthNop($this->tokenPos);;
+                                if ($nop !== null) { $semStack[$stackPos-(1-1)][] = $nop; } $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; goto nonTerminal2;
+                            case 5:
+                                goto nonTerminal5;
+                            case 6:
+                                goto nonTerminal5;
+                            case 7:
+                                goto nonTerminal6;
+                            case 8:
+                                goto nonTerminal6;
+                            case 9:
+                                goto nonTerminal6;
+                            case 10:
+                                goto nonTerminal6;
+                            case 11:
+                                goto nonTerminal6;
+                            case 12:
+                                goto nonTerminal6;
+                            case 13:
+                                goto nonTerminal6;
+                            case 14:
+                                goto nonTerminal6;
+                            case 15:
+                                goto nonTerminal6;
+                            case 16:
+                                goto nonTerminal6;
+                            case 17:
+                                goto nonTerminal6;
+                            case 18:
+                                goto nonTerminal6;
+                            case 19:
+                                goto nonTerminal6;
+                            case 20:
+                                goto nonTerminal6;
+                            case 21:
+                                goto nonTerminal6;
+                            case 22:
+                                goto nonTerminal6;
+                            case 23:
+                                goto nonTerminal6;
+                            case 24:
+                                goto nonTerminal6;
+                            case 25:
+                                goto nonTerminal6;
+                            case 26:
+                                goto nonTerminal6;
+                            case 27:
+                                goto nonTerminal6;
+                            case 28:
+                                goto nonTerminal6;
+                            case 29:
+                                goto nonTerminal6;
+                            case 30:
+                                goto nonTerminal6;
+                            case 31:
+                                goto nonTerminal6;
+                            case 32:
+                                goto nonTerminal6;
+                            case 33:
+                                goto nonTerminal6;
+                            case 34:
+                                goto nonTerminal6;
+                            case 35:
+                                goto nonTerminal6;
+                            case 36:
+                                goto nonTerminal6;
+                            case 37:
+                                goto nonTerminal6;
+                            case 38:
+                                goto nonTerminal6;
+                            case 39:
+                                goto nonTerminal6;
+                            case 40:
+                                goto nonTerminal6;
+                            case 41:
+                                goto nonTerminal6;
+                            case 42:
+                                goto nonTerminal6;
+                            case 43:
+                                goto nonTerminal6;
+                            case 44:
+                                goto nonTerminal6;
+                            case 45:
+                                goto nonTerminal6;
+                            case 46:
+                                goto nonTerminal6;
+                            case 47:
+                                goto nonTerminal6;
+                            case 48:
+                                goto nonTerminal6;
+                            case 49:
+                                goto nonTerminal6;
+                            case 50:
+                                goto nonTerminal6;
+                            case 51:
+                                goto nonTerminal6;
+                            case 52:
+                                goto nonTerminal6;
+                            case 53:
+                                goto nonTerminal6;
+                            case 54:
+                                goto nonTerminal6;
+                            case 55:
+                                goto nonTerminal6;
+                            case 56:
+                                goto nonTerminal6;
+                            case 57:
+                                goto nonTerminal6;
+                            case 58:
+                                goto nonTerminal6;
+                            case 59:
+                                goto nonTerminal6;
+                            case 60:
+                                goto nonTerminal6;
+                            case 61:
+                                goto nonTerminal6;
+                            case 62:
+                                goto nonTerminal6;
+                            case 63:
+                                goto nonTerminal6;
+                            case 64:
+                                goto nonTerminal6;
+                            case 65:
+                                goto nonTerminal6;
+                            case 66:
+                                goto nonTerminal6;
+                            case 67:
+                                goto nonTerminal6;
+                            case 68:
+                                goto nonTerminal6;
+                            case 69:
+                                goto nonTerminal6;
+                            case 70:
+                                goto nonTerminal6;
+                            case 71:
+                                goto nonTerminal6;
+                            case 72:
+                                goto nonTerminal6;
+                            case 73:
+                                goto nonTerminal6;
+                            case 74:
+                                goto nonTerminal6;
+                            case 75:
+                                goto nonTerminal6;
+                            case 76:
+                                $semValue = $semStack[$stackPos-(1-1)]; if ($semValue === "<?=") $this->emitError(new Error('Cannot use "<?=" as an identifier', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal6;
+                            case 77:
+                                goto nonTerminal7;
+                            case 78:
+                                goto nonTerminal7;
+                            case 79:
+                                goto nonTerminal7;
+                            case 80:
+                                goto nonTerminal7;
+                            case 81:
+                                goto nonTerminal7;
+                            case 82:
+                                goto nonTerminal7;
+                            case 83:
+                                goto nonTerminal7;
+                            case 84:
+                                goto nonTerminal7;
+                            case 85:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal8;
+                            case 86:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal8;
+                            case 87:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal9;
+                            case 88:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 719; goto pushState;
+                            case 89:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 355; goto pushState;
+                            case 90:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 355; goto pushState;
+                            case 91:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 355; goto pushState;
+                            case 92:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal12;
+                            case 93:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal12;
+                            case 94:
+                                goto nonTerminal13;
+                            case 95:
+                                $semValue = new Name(substr($semStack[$stackPos-(1-1)], 1), $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal13;
+                            case 96:
+                                $semValue = new Expr\Variable(substr($semStack[$stackPos-(1-1)], 1), $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal14;
+                            case 97:
+                                /* nothing */
+                                $semStack[$stackPos] = $semValue; goto nonTerminal15;
+                            case 98:
+                                /* nothing */
+                                $semStack[$stackPos] = $semValue; goto nonTerminal15;
+                            case 99:
+                                /* nothing */
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal16;
+                            case 100:
+                                $this->emitError(new Error('A trailing comma is not allowed here', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal16;
+                            case 101:
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal17;
+                            case 102:
+                                goto nonTerminal17;
+                            case 103:
+                                $semValue = new Node\Attribute($semStack[$stackPos-(1-1)], [], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal18;
+                            case 104:
+                                $semValue = new Node\Attribute($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal18;
+                            case 105:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 467; goto pushState;
+                            case 106:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 467; goto pushState;
+                            case 107:
+                                $semValue = new Node\AttributeGroup($semStack[$stackPos-(4-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal22;
+                            case 108:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal23;
+                            case 109:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal23;
+                            case 110:
+                                $semValue = [];
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal24;
+                            case 111:
+                                goto nonTerminal24;
+                            case 112:
+                                $state = 753; goto pushState;
+                            case 113:
+                                $state = 753; goto pushState;
+                            case 114:
+                                $state = 753; goto pushState;
+                            case 115:
+                                $semValue = new Stmt\HaltCompiler($this->handleHaltCompiler(), $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 116:
+                                $semValue = new Stmt\Namespace_($semStack[$stackPos-(3-2)], null, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $semValue->setAttribute('kind', Stmt\Namespace_::KIND_SEMICOLON);
+                                $this->checkNamespace($semValue);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 117:
+                                $semValue = new Stmt\Namespace_($semStack[$stackPos-(5-2)], $semStack[$stackPos-(5-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $semValue->setAttribute('kind', Stmt\Namespace_::KIND_BRACED);
+                                $this->checkNamespace($semValue);
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 118:
+                                $semValue = new Stmt\Namespace_(null, $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $semValue->setAttribute('kind', Stmt\Namespace_::KIND_BRACED);
+                                $this->checkNamespace($semValue);
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 119:
+                                $semValue = new Stmt\Use_($semStack[$stackPos-(3-2)], Stmt\Use_::TYPE_NORMAL, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 120:
+                                $semValue = new Stmt\Use_($semStack[$stackPos-(4-3)], $semStack[$stackPos-(4-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 121:
+                                $state = 753; goto pushState;
+                            case 122:
+                                $semValue = new Stmt\Const_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]), []);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 123:
+                                $semValue = new Stmt\Const_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(4-1)]);
+                                $this->checkConstantAttributes($semValue);
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 753; goto pushState;
+                            case 124:
+                                $semValue = Stmt\Use_::TYPE_FUNCTION;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal29;
+                            case 125:
+                                $semValue = Stmt\Use_::TYPE_CONSTANT;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal29;
+                            case 126:
+                                $semValue = new Stmt\GroupUse($semStack[$stackPos-(8-3)], $semStack[$stackPos-(8-6)], $semStack[$stackPos-(8-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; $state = 872; goto pushState;
+                            case 127:
+                                $semValue = new Stmt\GroupUse($semStack[$stackPos-(7-2)], $semStack[$stackPos-(7-5)], Stmt\Use_::TYPE_UNKNOWN, $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; $state = 872; goto pushState;
+                            case 128:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 662; goto pushState;
+                            case 129:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 506; goto pushState;
+                            case 130:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 506; goto pushState;
+                            case 131:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal28;
+                            case 132:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 463; goto pushState;
+                            case 133:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 463; goto pushState;
+                            case 134:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 639; goto pushState;
+                            case 135:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 498; goto pushState;
+                            case 136:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 498; goto pushState;
+                            case 137:
+                                $semValue = new Node\UseItem($semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])); $this->checkUseUse($semValue, $stackPos-(1-1));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal35;
+                            case 138:
+                                $semValue = new Node\UseItem($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos])); $this->checkUseUse($semValue, $stackPos-(3-3));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal35;
+                            case 139:
+                                $semValue = new Node\UseItem($semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])); $this->checkUseUse($semValue, $stackPos-(1-1));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal37;
+                            case 140:
+                                $semValue = new Node\UseItem($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos])); $this->checkUseUse($semValue, $stackPos-(3-3));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal37;
+                            case 141:
+                                $semValue = $semStack[$stackPos-(1-1)]; $semValue->type = Stmt\Use_::TYPE_NORMAL;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal39;
+                            case 142:
+                                $semValue = $semStack[$stackPos-(2-2)]; $semValue->type = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal39;
+                            case 143:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal31;
+                            case 144:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 462; goto pushState;
+                            case 145:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 462; goto pushState;
+                            case 146:
+                                $semValue = new Node\Const_($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal41;
+                            case 147:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal43;
+                            case 148:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 523; goto pushState;
+                            case 149:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 523; goto pushState;
+                            case 150:
+                                $semValue = new Node\Const_(new Node\Identifier($semStack[$stackPos-(3-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)],  $this->tokenEndStack[$stackPos-(3-1)])), $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal45;
+                            case 151:
+                                $semValue = new Node\Const_(new Node\Identifier($semStack[$stackPos-(3-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)],  $this->tokenEndStack[$stackPos-(3-1)])), $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal45;
+                            case 152:
+                                if ($semStack[$stackPos-(2-2)] !== null) { $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; } $semValue = $semStack[$stackPos-(2-1)];;
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal46;
+                            case 153:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal46;
+                            case 154:
+                                $nop = $this->maybeCreateZeroLengthNop($this->tokenPos);;
+                                if ($nop !== null) { $semStack[$stackPos-(1-1)][] = $nop; } $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; goto nonTerminal48;
+                            case 155:
+                                $state = 903; goto pushState;
+                            case 156:
+                                $state = 903; goto pushState;
+                            case 157:
+                                $state = 903; goto pushState;
+                            case 158:
+                                throw new Error('__HALT_COMPILER() can only be used from the outermost scope', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                            case 159:
+                                $semValue = new Stmt\Block($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 160:
+                                $semValue = new Stmt\If_($semStack[$stackPos-(7-3)], ['stmts' => $semStack[$stackPos-(7-5)], 'elseifs' => $semStack[$stackPos-(7-6)], 'else' => $semStack[$stackPos-(7-7)]], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 161:
+                                $semValue = new Stmt\If_($semStack[$stackPos-(10-3)], ['stmts' => $semStack[$stackPos-(10-6)], 'elseifs' => $semStack[$stackPos-(10-7)], 'else' => $semStack[$stackPos-(10-8)]], $this->getAttributes($this->tokenStartStack[$stackPos-(10-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 9] = $this->tokenEndStack[$stackPos]; $stackPos -= 9; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 162:
+                                $semValue = new Stmt\While_($semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 163:
+                                $semValue = new Stmt\Do_($semStack[$stackPos-(7-5)], $semStack[$stackPos-(7-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 164:
+                                $semValue = new Stmt\For_(['init' => $semStack[$stackPos-(9-3)], 'cond' => $semStack[$stackPos-(9-5)], 'loop' => $semStack[$stackPos-(9-7)], 'stmts' => $semStack[$stackPos-(9-9)]], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 165:
+                                $semValue = new Stmt\Switch_($semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 166:
+                                $semValue = new Stmt\Break_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 167:
+                                $semValue = new Stmt\Continue_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 168:
+                                $semValue = new Stmt\Return_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 169:
+                                $semValue = new Stmt\Global_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 170:
+                                $semValue = new Stmt\Static_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 171:
+                                $semValue = new Stmt\Echo_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 172:
+                                $semValue = new Stmt\InlineHTML($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semValue->setAttribute('hasLeadingNewline', $this->inlineHtmlHasLeadingNewline($stackPos-(1-1)));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 173:
+                                $semValue = new Stmt\Expression($semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 174:
+                                $semValue = new Stmt\Unset_($semStack[$stackPos-(5-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 175:
+                                $semValue = new Stmt\Foreach_($semStack[$stackPos-(7-3)], $semStack[$stackPos-(7-5)][0], ['keyVar' => null, 'byRef' => $semStack[$stackPos-(7-5)][1], 'stmts' => $semStack[$stackPos-(7-7)]], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 176:
+                                $semValue = new Stmt\Foreach_($semStack[$stackPos-(9-3)], $semStack[$stackPos-(9-7)][0], ['keyVar' => $semStack[$stackPos-(9-5)], 'byRef' => $semStack[$stackPos-(9-7)][1], 'stmts' => $semStack[$stackPos-(9-9)]], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 177:
+                                $semValue = new Stmt\Foreach_($semStack[$stackPos-(6-3)], new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(6-4)],  $this->tokenEndStack[$stackPos-(6-4)])), ['stmts' => $semStack[$stackPos-(6-6)]], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 178:
+                                $semValue = new Stmt\Declare_($semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 179:
+                                $semValue = new Stmt\TryCatch($semStack[$stackPos-(6-3)], $semStack[$stackPos-(6-5)], $semStack[$stackPos-(6-6)], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos])); $this->checkTryCatch($semValue);
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 180:
+                                $semValue = new Stmt\Goto_($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 181:
+                                $semValue = new Stmt\Label($semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 182:
+                                $semValue = null; /* means: no statement */
+                                $semStack[$stackPos] = $semValue; goto nonTerminal49;
+                            case 183:
+                                goto nonTerminal25;
+                            case 184:
+                                $semValue = $this->maybeCreateNop($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal25;
+                            case 185:
+                                if ($semStack[$stackPos-(1-1)] instanceof Stmt\Block) { $semValue = $semStack[$stackPos-(1-1)]->stmts; } else if ($semStack[$stackPos-(1-1)] === null) { $semValue = []; } else { $semValue = [$semStack[$stackPos-(1-1)]]; };
+                                $semStack[$stackPos] = $semValue; goto nonTerminal50;
+                            case 186:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 393; goto pushState;
+                            case 187:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 393; goto pushState;
+                            case 188:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 398; goto pushState;
+                            case 189:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 398; goto pushState;
+                            case 190:
+                                $semValue = new Stmt\Catch_($semStack[$stackPos-(8-3)], $semStack[$stackPos-(8-4)], $semStack[$stackPos-(8-7)], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; $state = 938; goto pushState;
+                            case 191:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 930; goto pushState;
+                            case 192:
+                                $semValue = new Stmt\Finally_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 930; goto pushState;
+                            case 193:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 599; goto pushState;
+                            case 194:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 478; goto pushState;
+                            case 195:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 478; goto pushState;
+                            case 196:
+                                $semValue = false;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal76;
+                            case 197:
+                                $semValue = true;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal76;
+                            case 198:
+                                $semValue = false;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 511; goto pushState;
+                            case 199:
+                                $semValue = true;
+                                $semStack[$stackPos] = $semValue; $state = 511; goto pushState;
+                            case 200:
+                                $semValue = false;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 420; goto pushState;
+                            case 201:
+                                $semValue = true;
+                                $semStack[$stackPos] = $semValue; $state = 420; goto pushState;
+                            case 202:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal79;
+                            case 203:
+                                $semValue = [];
+                                $semStack[$stackPos] = $semValue; goto nonTerminal79;
+                            case 204:
+                                goto nonTerminal80;
+                            case 205:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal80;
+                            case 206:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal80;
+                            case 207:
+                                $semValue = new Node\Identifier($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal80;
+                            case 208:
+                                $semValue = new Stmt\Function_($semStack[$stackPos-(8-3)], ['byRef' => $semStack[$stackPos-(8-2)], 'params' => $semStack[$stackPos-(8-5)], 'returnType' => $semStack[$stackPos-(8-7)], 'stmts' => $semStack[$stackPos-(8-8)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; goto nonTerminal26;
+                            case 209:
+                                $semValue = new Stmt\Function_($semStack[$stackPos-(9-4)], ['byRef' => $semStack[$stackPos-(9-3)], 'params' => $semStack[$stackPos-(9-6)], 'returnType' => $semStack[$stackPos-(9-8)], 'stmts' => $semStack[$stackPos-(9-9)], 'attrGroups' => $semStack[$stackPos-(9-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal26;
+                            case 210:
+                                $semValue = new Stmt\Class_($semStack[$stackPos-(7-2)], ['type' => $semStack[$stackPos-(7-1)], 'extends' => $semStack[$stackPos-(7-3)], 'implements' => $semStack[$stackPos-(7-4)], 'stmts' => $semStack[$stackPos-(7-6)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkClass($semValue, $stackPos-(7-2));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal27;
+                            case 211:
+                                $semValue = new Stmt\Class_($semStack[$stackPos-(8-3)], ['type' => $semStack[$stackPos-(8-2)], 'extends' => $semStack[$stackPos-(8-4)], 'implements' => $semStack[$stackPos-(8-5)], 'stmts' => $semStack[$stackPos-(8-7)], 'attrGroups' => $semStack[$stackPos-(8-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkClass($semValue, $stackPos-(8-3));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; goto nonTerminal27;
+                            case 212:
+                                $semValue = new Stmt\Interface_($semStack[$stackPos-(7-3)], ['extends' => $semStack[$stackPos-(7-4)], 'stmts' => $semStack[$stackPos-(7-6)], 'attrGroups' => $semStack[$stackPos-(7-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkInterface($semValue, $stackPos-(7-3));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal27;
+                            case 213:
+                                $semValue = new Stmt\Trait_($semStack[$stackPos-(6-3)], ['stmts' => $semStack[$stackPos-(6-5)], 'attrGroups' => $semStack[$stackPos-(6-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; goto nonTerminal27;
+                            case 214:
+                                $semValue = new Stmt\Enum_($semStack[$stackPos-(8-3)], ['scalarType' => $semStack[$stackPos-(8-4)], 'implements' => $semStack[$stackPos-(8-5)], 'stmts' => $semStack[$stackPos-(8-7)], 'attrGroups' => $semStack[$stackPos-(8-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkEnum($semValue, $stackPos-(8-3));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; goto nonTerminal27;
+                            case 215:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 492; goto pushState;
+                            case 216:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 492; goto pushState;
+                            case 217:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 425; goto pushState;
+                            case 218:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 425; goto pushState;
+                            case 219:
+                                $semValue = 0;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal83;
+                            case 220:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal83;
+                            case 221:
+                                $state = 338; goto pushState;
+                            case 222:
+                                $this->checkClassModifier($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $stackPos-(2-2)); $semValue = $semStack[$stackPos-(2-1)] | $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 338; goto pushState;
+                            case 223:
+                                $semValue = Modifiers::ABSTRACT;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal92;
+                            case 224:
+                                $semValue = Modifiers::FINAL;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal92;
+                            case 225:
+                                $semValue = Modifiers::READONLY;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal92;
+                            case 226:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal84;
+                            case 227:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal84;
+                            case 228:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 632; goto pushState;
+                            case 229:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 632; goto pushState;
+                            case 230:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal85;
+                            case 231:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal85;
+                            case 232:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal93;
+                            case 233:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 499; goto pushState;
+                            case 234:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 499; goto pushState;
+                            case 235:
+                                $state = 915; goto pushState;
+                            case 236:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 915; goto pushState;
+                            case 237:
+                                goto nonTerminal65;
+                            case 238:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal65;
+                            case 239:
+                                if ($semStack[$stackPos-(1-1)] instanceof Stmt\Block) { $semValue = $semStack[$stackPos-(1-1)]->stmts; } else if ($semStack[$stackPos-(1-1)] === null) { $semValue = []; } else { $semValue = [$semStack[$stackPos-(1-1)]]; };
+                                $semStack[$stackPos] = $semValue; $state = 929; goto pushState;
+                            case 240:
+                                $semValue = null;
+                                $semStack[$stackPos] = $semValue; $state = 929; goto pushState;
+                            case 241:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 929; goto pushState;
+                            case 242:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 593; goto pushState;
+                            case 243:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 476; goto pushState;
+                            case 244:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 476; goto pushState;
+                            case 245:
+                                $semValue = new Node\DeclareItem($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal96;
+                            case 246:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 916; goto pushState;
+                            case 247:
+                                $semValue = $semStack[$stackPos-(4-3)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 916; goto pushState;
+                            case 248:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 916; goto pushState;
+                            case 249:
+                                $semValue = $semStack[$stackPos-(5-3)];
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 916; goto pushState;
+                            case 250:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal97;
+                            case 251:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal97;
+                            case 252:
+                                $semValue = new Stmt\Case_($semStack[$stackPos-(4-2)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1002; goto pushState;
+                            case 253:
+                                $semValue = new Stmt\Case_(null, $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1002; goto pushState;
+                            case 254:
+                                goto nonTerminal99;
+                            case 255:
+                                goto nonTerminal99;
+                            case 256:
+                                $semValue = new Expr\Match_($semStack[$stackPos-(7-3)], $semStack[$stackPos-(7-6)], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; $state = 1175; goto pushState;
+                            case 257:
+                                $semValue = [];
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 653; goto pushState;
+                            case 258:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 653; goto pushState;
+                            case 259:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 501; goto pushState;
+                            case 260:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 501; goto pushState;
+                            case 261:
+                                $semValue = new Node\MatchArm($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal103;
+                            case 262:
+                                $semValue = new Node\MatchArm(null, $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal103;
+                            case 263:
+                                $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; $state = 913; goto pushState;
+                            case 264:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 913; goto pushState;
+                            case 265:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 395; goto pushState;
+                            case 266:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 395; goto pushState;
+                            case 267:
+                                $semValue = new Stmt\ElseIf_($semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 1017; goto pushState;
+                            case 268:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 396; goto pushState;
+                            case 269:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 396; goto pushState;
+                            case 270:
+                                $semValue = new Stmt\ElseIf_($semStack[$stackPos-(6-3)], $semStack[$stackPos-(6-6)], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos])); $this->fixupAlternativeElse($semValue);
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; $state = 1020; goto pushState;
+                            case 271:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 911; goto pushState;
+                            case 272:
+                                $semValue = new Stmt\Else_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 911; goto pushState;
+                            case 273:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 690; goto pushState;
+                            case 274:
+                                $semValue = new Stmt\Else_($semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos])); $this->fixupAlternativeElse($semValue);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 690; goto pushState;
+                            case 275:
+                                $semValue = array($semStack[$stackPos-(1-1)], false);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal64;
+                            case 276:
+                                $semValue = array($semStack[$stackPos-(2-2)], true);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal64;
+                            case 277:
+                                $semValue = array($semStack[$stackPos-(1-1)], false);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal64;
+                            case 278:
+                                $semValue = array($this->fixupArrayDestructuring($semStack[$stackPos-(1-1)]), false);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal64;
+                            case 279:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal81;
+                            case 280:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal81;
+                            case 281:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 490; goto pushState;
+                            case 282:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 490; goto pushState;
+                            case 283:
+                                $semValue = 0;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 270; goto pushState;
+                            case 284:
+                                $this->checkModifier($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $stackPos-(2-2)); $semValue = $semStack[$stackPos-(2-1)] | $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 270; goto pushState;
+                            case 285:
+                                $semValue = Modifiers::PUBLIC;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 286:
+                                $semValue = Modifiers::PROTECTED;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 287:
+                                $semValue = Modifiers::PRIVATE;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 288:
+                                $semValue = Modifiers::PUBLIC_SET;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 289:
+                                $semValue = Modifiers::PROTECTED_SET;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 290:
+                                $semValue = Modifiers::PRIVATE_SET;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 291:
+                                $semValue = Modifiers::READONLY;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 292:
+                                $semValue = Modifiers::FINAL;
+                                $semStack[$stackPos] = $semValue; $state = 1035; goto pushState;
+                            case 293:
+                                $semValue = new Node\Param($semStack[$stackPos-(7-6)], null, $semStack[$stackPos-(7-3)], $semStack[$stackPos-(7-4)], $semStack[$stackPos-(7-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(7-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(7-2)], $semStack[$stackPos-(7-1)], $semStack[$stackPos-(7-7)]);
+                                $this->checkParam($semValue);
+                                $this->addPropertyNameToHooks($semValue);
+                                $this->tokenEndStack[$stackPos - 6] = $this->tokenEndStack[$stackPos]; $stackPos -= 6; $semStack[$stackPos] = $semValue; goto nonTerminal110;
+                            case 294:
+                                $semValue = new Node\Param($semStack[$stackPos-(9-6)], $semStack[$stackPos-(9-8)], $semStack[$stackPos-(9-3)], $semStack[$stackPos-(9-4)], $semStack[$stackPos-(9-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(9-2)], $semStack[$stackPos-(9-1)], $semStack[$stackPos-(9-9)]);
+                                $this->checkParam($semValue);
+                                $this->addPropertyNameToHooks($semValue);
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal110;
+                            case 295:
+                                $semValue = new Node\Param(new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos])), null, $semStack[$stackPos-(6-3)], $semStack[$stackPos-(6-4)], $semStack[$stackPos-(6-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(6-2)], $semStack[$stackPos-(6-1)]);
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; goto nonTerminal110;
+                            case 296:
+                                goto nonTerminal115;
+                            case 297:
+                                $semValue = new Node\NullableType($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal115;
+                            case 298:
+                                $semValue = new Node\UnionType($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal115;
+                            case 299:
+                                goto nonTerminal115;
+                            case 300:
+                                goto nonTerminal89;
+                            case 301:
+                                $semValue = new Node\Name('static', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal89;
+                            case 302:
+                                $semValue = $this->handleBuiltinTypes($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal118;
+                            case 303:
+                                $semValue = new Node\Identifier('array', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal118;
+                            case 304:
+                                $semValue = new Node\Identifier('callable', $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal118;
+                            case 305:
+                                goto nonTerminal119;
+                            case 306:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal119;
+                            case 307:
+                                $semValue = array($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 680; goto pushState;
+                            case 308:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 680; goto pushState;
+                            case 309:
+                                goto nonTerminal120;
+                            case 310:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal120;
+                            case 311:
+                                $semValue = array($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 656; goto pushState;
+                            case 312:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 656; goto pushState;
+                            case 313:
+                                $semValue = array($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 682; goto pushState;
+                            case 314:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 682; goto pushState;
+                            case 315:
+                                $semValue = new Node\IntersectionType($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal117;
+                            case 316:
+                                $semValue = array($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 657; goto pushState;
+                            case 317:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 657; goto pushState;
+                            case 318:
+                                $semValue = new Node\IntersectionType($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal121;
+                            case 319:
+                                $state = 1075; goto pushState;
+                            case 320:
+                                $semValue = new Node\NullableType($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1075; goto pushState;
+                            case 321:
+                                $semValue = new Node\UnionType($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 1075; goto pushState;
+                            case 322:
+                                $state = 1075; goto pushState;
+                            case 323:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal113;
+                            case 324:
+                                goto nonTerminal113;
+                            case 325:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal82;
+                            case 326:
+                                $semValue = $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal82;
+                            case 327:
+                                $semValue = null;
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal82;
+                            case 328:
+                                $semValue = array();
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal20;
+                            case 329:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal20;
+                            case 330:
+                                $semValue = array();
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1176; goto pushState;
+                            case 331:
+                                $semValue = $semStack[$stackPos-(4-2)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1176; goto pushState;
+                            case 332:
+                                $semValue = array(new Node\Arg($semStack[$stackPos-(4-2)], false, false, $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos])));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1176; goto pushState;
+                            case 333:
+                                $semValue = array(new Node\Arg($semStack[$stackPos-(3-1)], false, false, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)],  $this->tokenEndStack[$stackPos-(3-1)])), $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 474; goto pushState;
+                            case 334:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 474; goto pushState;
+                            case 335:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 474; goto pushState;
+                            case 336:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 475; goto pushState;
+                            case 337:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 475; goto pushState;
+                            case 338:
+                                $semValue = new Node\Arg($semStack[$stackPos-(2-2)], true, false, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 339:
+                                $semValue = new Node\Arg($semStack[$stackPos-(2-2)], false, true, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 340:
+                                $semValue = new Node\VariadicPlaceholder($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 341:
+                                $semValue = new Node\ArgPlaceholder(null, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 342:
+                                $semValue = new Node\Arg($semStack[$stackPos-(3-3)], false, false, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(3-1)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 343:
+                                $semValue = new Node\ArgPlaceholder($semStack[$stackPos-(3-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal130;
+                            case 344:
+                                $semValue = new Node\Arg($semStack[$stackPos-(1-1)], false, false, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal129;
+                            case 345:
+                                $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; goto nonTerminal129;
+                            case 346:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 408; goto pushState;
+                            case 347:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 464; goto pushState;
+                            case 348:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 464; goto pushState;
+                            case 349:
+                                goto nonTerminal132;
+                            case 350:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 409; goto pushState;
+                            case 351:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 465; goto pushState;
+                            case 352:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 465; goto pushState;
+                            case 353:
+                                $semValue = new Node\StaticVar($semStack[$stackPos-(1-1)], null, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal135;
+                            case 354:
+                                $semValue = new Node\StaticVar($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal135;
+                            case 355:
+                                if ($semStack[$stackPos-(2-2)] !== null) { $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)]; } else { $semValue = $semStack[$stackPos-(2-1)]; }
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 269; goto pushState;
+                            case 356:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 269; goto pushState;
+                            case 357:
+                                $nop = $this->maybeCreateZeroLengthNop($this->tokenPos);;
+                                if ($nop !== null) { $semStack[$stackPos-(1-1)][] = $nop; } $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; goto nonTerminal86;
+                            case 358:
+                                $semValue = new Stmt\Property($semStack[$stackPos-(5-2)], $semStack[$stackPos-(5-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-1)]);
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 359:
+                                $semValue = new Stmt\ClassConst($semStack[$stackPos-(5-4)], $semStack[$stackPos-(5-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(5-1)]);
+                                $this->checkClassConst($semValue, $stackPos-(5-2));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 360:
+                                $semValue = new Stmt\ClassConst($semStack[$stackPos-(6-5)], $semStack[$stackPos-(6-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos]), $semStack[$stackPos-(6-1)], $semStack[$stackPos-(6-4)]);
+                                $this->checkClassConst($semValue, $stackPos-(6-2));
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 361:
+                                $semValue = new Stmt\ClassMethod($semStack[$stackPos-(10-5)], ['type' => $semStack[$stackPos-(10-2)], 'byRef' => $semStack[$stackPos-(10-4)], 'params' => $semStack[$stackPos-(10-7)], 'returnType' => $semStack[$stackPos-(10-9)], 'stmts' => $semStack[$stackPos-(10-10)], 'attrGroups' => $semStack[$stackPos-(10-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(10-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkClassMethod($semValue, $stackPos-(10-2));
+                                $this->tokenEndStack[$stackPos - 9] = $this->tokenEndStack[$stackPos]; $stackPos -= 9; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 362:
+                                $semValue = new Stmt\TraitUse($semStack[$stackPos-(3-2)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 363:
+                                $semValue = new Stmt\EnumCase($semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-4)], $semStack[$stackPos-(5-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 364:
+                                $semValue = null; /* will be skipped */
+                                $semStack[$stackPos] = $semValue; $state = 1106; goto pushState;
+                            case 365:
+                                $semValue = array();
+                                $semStack[$stackPos] = $semValue; $state = 1113; goto pushState;
+                            case 366:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1113; goto pushState;
+                            case 367:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 12; goto pushState;
+                            case 368:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 12; goto pushState;
+                            case 369:
+                                $semValue = new Stmt\TraitUseAdaptation\Precedence($semStack[$stackPos-(4-1)][0], $semStack[$stackPos-(4-1)][1], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1119; goto pushState;
+                            case 370:
+                                $semValue = new Stmt\TraitUseAdaptation\Alias($semStack[$stackPos-(5-1)][0], $semStack[$stackPos-(5-1)][1], $semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = 1119; goto pushState;
+                            case 371:
+                                $semValue = new Stmt\TraitUseAdaptation\Alias($semStack[$stackPos-(4-1)][0], $semStack[$stackPos-(4-1)][1], $semStack[$stackPos-(4-3)], null, $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1119; goto pushState;
+                            case 372:
+                                $semValue = new Stmt\TraitUseAdaptation\Alias($semStack[$stackPos-(4-1)][0], $semStack[$stackPos-(4-1)][1], null, $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1119; goto pushState;
+                            case 373:
+                                $semValue = new Stmt\TraitUseAdaptation\Alias($semStack[$stackPos-(4-1)][0], $semStack[$stackPos-(4-1)][1], null, $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1119; goto pushState;
+                            case 374:
+                                $semValue = array($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)]);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 710; goto pushState;
+                            case 375:
+                                $state = 711; goto pushState;
+                            case 376:
+                                $semValue = array(null, $semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 711; goto pushState;
+                            case 377:
+                                $semValue = null;
+                                $semStack[$stackPos] = $semValue; $state = 1112; goto pushState;
+                            case 378:
+                                $state = 1112; goto pushState;
+                            case 379:
+                                $state = 283; goto pushState;
+                            case 380:
+                                $semValue = 0;
+                                $semStack[$stackPos] = $semValue; $state = 283; goto pushState;
+                            case 381:
+                                $semValue = 0;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 444; goto pushState;
+                            case 382:
+                                $state = 444; goto pushState;
+                            case 383:
+                                $state = 279; goto pushState;
+                            case 384:
+                                $this->checkModifier($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $stackPos-(2-2)); $semValue = $semStack[$stackPos-(2-1)] | $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 279; goto pushState;
+                            case 385:
+                                $semValue = Modifiers::PUBLIC;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 386:
+                                $semValue = Modifiers::PROTECTED;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 387:
+                                $semValue = Modifiers::PRIVATE;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 388:
+                                $semValue = Modifiers::PUBLIC_SET;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 389:
+                                $semValue = Modifiers::PROTECTED_SET;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 390:
+                                $semValue = Modifiers::PRIVATE_SET;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 391:
+                                $semValue = Modifiers::STATIC;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 392:
+                                $semValue = Modifiers::ABSTRACT;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 393:
+                                $semValue = Modifiers::FINAL;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 394:
+                                $semValue = Modifiers::READONLY;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal147;
+                            case 395:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 426; goto pushState;
+                            case 396:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 522; goto pushState;
+                            case 397:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 522; goto pushState;
+                            case 398:
+                                $semValue = new Node\VarLikeIdentifier(substr($semStack[$stackPos-(1-1)], 1), $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 701; goto pushState;
+                            case 399:
+                                $semValue = new Node\PropertyItem($semStack[$stackPos-(1-1)], null, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal150;
+                            case 400:
+                                $semValue = new Node\PropertyItem($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal150;
+                            case 401:
+                                $semValue = [];
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 402:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 403:
+                                $semValue = [];
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal114;
+                            case 404:
+                                $semValue = new Node\PropertyHook($semStack[$stackPos-(5-4)], $semStack[$stackPos-(5-5)], ['flags' => $semStack[$stackPos-(5-2)], 'byRef' => $semStack[$stackPos-(5-3)], 'params' => [], 'attrGroups' => $semStack[$stackPos-(5-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkPropertyHook($semValue, null);
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 405:
+                                $semValue = new Node\PropertyHook($semStack[$stackPos-(8-4)], $semStack[$stackPos-(8-8)], ['flags' => $semStack[$stackPos-(8-2)], 'byRef' => $semStack[$stackPos-(8-3)], 'params' => $semStack[$stackPos-(8-6)], 'attrGroups' => $semStack[$stackPos-(8-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->checkPropertyHook($semValue, $stackPos-(8-5));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 406:
+                                $semValue = null;
+                                $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 407:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 408:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 409:
+                                $semValue = 0;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 410:
+                                $this->checkPropertyHookModifiers($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $stackPos-(2-2)); $semValue = $semStack[$stackPos-(2-1)] | $semStack[$stackPos-(2-2)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = -32768; goto pushState;
+                            case 411:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal62;
+                            case 412:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; goto nonTerminal104;
+                            case 413:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal156;
+                            case 414:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal156;
+                            case 415:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal56;
+                            case 416:
+                                goto nonTerminal56;
+                            case 417:
+                                goto nonTerminal42;
+                            case 418:
+                                $semValue = new Expr\Assign($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 419:
+                                $semValue = new Expr\Assign($this->fixupArrayDestructuring($semStack[$stackPos-(3-1)]), $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 420:
+                                $semValue = new Expr\Assign($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 421:
+                                $semValue = new Expr\AssignRef($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 422:
+                                $semValue = new Expr\AssignRef($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                if (!$this->phpVersion->allowsAssignNewByReference()) {
+                                $this->emitError(new Error('Cannot assign new by reference', $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos])));
+                                }
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 423:
+                                goto nonTerminal42;
+                            case 424:
+                                goto nonTerminal42;
+                            case 425:
+                                $semValue = new Expr\FuncCall(new Node\Name($semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)],  $this->tokenEndStack[$stackPos-(2-1)])), $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 426:
+                                $semValue = new Expr\Clone_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 427:
+                                $semValue = new Expr\AssignOp\Plus($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 428:
+                                $semValue = new Expr\AssignOp\Minus($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 429:
+                                $semValue = new Expr\AssignOp\Mul($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 430:
+                                $semValue = new Expr\AssignOp\Div($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 431:
+                                $semValue = new Expr\AssignOp\Concat($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 432:
+                                $semValue = new Expr\AssignOp\Mod($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 433:
+                                $semValue = new Expr\AssignOp\BitwiseAnd($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 434:
+                                $semValue = new Expr\AssignOp\BitwiseOr($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 435:
+                                $semValue = new Expr\AssignOp\BitwiseXor($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 436:
+                                $semValue = new Expr\AssignOp\ShiftLeft($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 437:
+                                $semValue = new Expr\AssignOp\ShiftRight($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 438:
+                                $semValue = new Expr\AssignOp\Pow($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 439:
+                                $semValue = new Expr\AssignOp\Coalesce($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 440:
+                                $semValue = new Expr\PostInc($semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 441:
+                                $semValue = new Expr\PreInc($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 442:
+                                $semValue = new Expr\PostDec($semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 443:
+                                $semValue = new Expr\PreDec($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 444:
+                                $semValue = new Expr\BinaryOp\BooleanOr($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 445:
+                                $semValue = new Expr\BinaryOp\BooleanAnd($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 446:
+                                $semValue = new Expr\BinaryOp\LogicalOr($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 447:
+                                $semValue = new Expr\BinaryOp\LogicalAnd($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 448:
+                                $semValue = new Expr\BinaryOp\LogicalXor($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 449:
+                                $semValue = new Expr\BinaryOp\BitwiseOr($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 450:
+                                $semValue = new Expr\BinaryOp\BitwiseAnd($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 451:
+                                $semValue = new Expr\BinaryOp\BitwiseAnd($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 452:
+                                $semValue = new Expr\BinaryOp\BitwiseXor($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 453:
+                                $semValue = new Expr\BinaryOp\Concat($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 454:
+                                $semValue = new Expr\BinaryOp\Plus($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 455:
+                                $semValue = new Expr\BinaryOp\Minus($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 456:
+                                $semValue = new Expr\BinaryOp\Mul($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 457:
+                                $semValue = new Expr\BinaryOp\Div($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 458:
+                                $semValue = new Expr\BinaryOp\Mod($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 459:
+                                $semValue = new Expr\BinaryOp\ShiftLeft($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 460:
+                                $semValue = new Expr\BinaryOp\ShiftRight($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 461:
+                                $semValue = new Expr\BinaryOp\Pow($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 462:
+                                $semValue = new Expr\UnaryPlus($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 463:
+                                $semValue = new Expr\UnaryMinus($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 464:
+                                $semValue = new Expr\BooleanNot($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 465:
+                                $semValue = new Expr\BitwiseNot($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 466:
+                                $semValue = new Expr\BinaryOp\Identical($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 467:
+                                $semValue = new Expr\BinaryOp\NotIdentical($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 468:
+                                $semValue = new Expr\BinaryOp\Equal($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 469:
+                                $semValue = new Expr\BinaryOp\NotEqual($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 470:
+                                $semValue = new Expr\BinaryOp\Spaceship($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 471:
+                                $semValue = new Expr\BinaryOp\Smaller($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 472:
+                                $semValue = new Expr\BinaryOp\SmallerOrEqual($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 473:
+                                $semValue = new Expr\BinaryOp\Greater($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 474:
+                                $semValue = new Expr\BinaryOp\GreaterOrEqual($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 475:
+                                $semValue = new Expr\Instanceof_($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 476:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                if ($semValue instanceof Expr\ArrowFunction) {
+                                $this->parenthesizedArrowFunctions->offsetSet($semValue);
+                                }
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 477:
+                                $semValue = new Expr\Ternary($semStack[$stackPos-(5-1)], $semStack[$stackPos-(5-3)], $semStack[$stackPos-(5-5)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 478:
+                                $semValue = new Expr\Ternary($semStack[$stackPos-(4-1)], null, $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 479:
+                                $semValue = new Expr\BinaryOp\Coalesce($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 480:
+                                $semValue = new Expr\Isset_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 481:
+                                $semValue = new Expr\Empty_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 482:
+                                $semValue = new Expr\Include_($semStack[$stackPos-(2-2)], Expr\Include_::TYPE_INCLUDE, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 483:
+                                $semValue = new Expr\Include_($semStack[$stackPos-(2-2)], Expr\Include_::TYPE_INCLUDE_ONCE, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 484:
+                                $semValue = new Expr\Eval_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 485:
+                                $semValue = new Expr\Include_($semStack[$stackPos-(2-2)], Expr\Include_::TYPE_REQUIRE, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 486:
+                                $semValue = new Expr\Include_($semStack[$stackPos-(2-2)], Expr\Include_::TYPE_REQUIRE_ONCE, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 487:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]);
+                                $attrs['kind'] = $this->getIntCastKind($semStack[$stackPos-(2-1)]);
+                                $semValue = new Expr\Cast\Int_($semStack[$stackPos-(2-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 488:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]);
+                                $attrs['kind'] = $this->getFloatCastKind($semStack[$stackPos-(2-1)]);
+                                $semValue = new Expr\Cast\Double($semStack[$stackPos-(2-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 489:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]);
+                                $attrs['kind'] = $this->getStringCastKind($semStack[$stackPos-(2-1)]);
+                                $semValue = new Expr\Cast\String_($semStack[$stackPos-(2-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 490:
+                                $semValue = new Expr\Cast\Array_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 491:
+                                $semValue = new Expr\Cast\Object_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 492:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]);
+                                $attrs['kind'] = $this->getBoolCastKind($semStack[$stackPos-(2-1)]);
+                                $semValue = new Expr\Cast\Bool_($semStack[$stackPos-(2-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 493:
+                                $semValue = new Expr\Cast\Unset_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 494:
+                                $semValue = new Expr\Cast\Void_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 495:
+                                $semValue = $this->createExitExpr($semStack[$stackPos-(2-1)], $stackPos-(2-1), $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 496:
+                                $semValue = new Expr\ErrorSuppress($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 497:
+                                goto nonTerminal42;
+                            case 498:
+                                $semValue = new Expr\ShellExec($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 499:
+                                $semValue = new Expr\Print_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 500:
+                                $semValue = new Expr\Yield_(null, null, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 501:
+                                $semValue = new Expr\Yield_($semStack[$stackPos-(2-2)], null, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 502:
+                                $semValue = new Expr\Yield_($semStack[$stackPos-(4-4)], $semStack[$stackPos-(4-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 503:
+                                $semValue = new Expr\YieldFrom($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 504:
+                                $semValue = new Expr\Throw_($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 505:
+                                $semValue = new Expr\ArrowFunction(['static' => false, 'byRef' => $semStack[$stackPos-(8-2)], 'params' => $semStack[$stackPos-(8-4)], 'returnType' => $semStack[$stackPos-(8-6)], 'expr' => $semStack[$stackPos-(8-8)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 506:
+                                $semValue = new Expr\ArrowFunction(['static' => true, 'byRef' => $semStack[$stackPos-(9-3)], 'params' => $semStack[$stackPos-(9-5)], 'returnType' => $semStack[$stackPos-(9-7)], 'expr' => $semStack[$stackPos-(9-9)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 507:
+                                $semValue = new Expr\Closure(['static' => false, 'byRef' => $semStack[$stackPos-(8-2)], 'params' => $semStack[$stackPos-(8-4)], 'uses' => $semStack[$stackPos-(8-6)], 'returnType' => $semStack[$stackPos-(8-7)], 'stmts' => $semStack[$stackPos-(8-8)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 508:
+                                $semValue = new Expr\Closure(['static' => true, 'byRef' => $semStack[$stackPos-(9-3)], 'params' => $semStack[$stackPos-(9-5)], 'uses' => $semStack[$stackPos-(9-7)], 'returnType' => $semStack[$stackPos-(9-8)], 'stmts' => $semStack[$stackPos-(9-9)], 'attrGroups' => []], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 509:
+                                $semValue = new Expr\ArrowFunction(['static' => false, 'byRef' => $semStack[$stackPos-(9-3)], 'params' => $semStack[$stackPos-(9-5)], 'returnType' => $semStack[$stackPos-(9-7)], 'expr' => $semStack[$stackPos-(9-9)], 'attrGroups' => $semStack[$stackPos-(9-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 510:
+                                $semValue = new Expr\ArrowFunction(['static' => true, 'byRef' => $semStack[$stackPos-(10-4)], 'params' => $semStack[$stackPos-(10-6)], 'returnType' => $semStack[$stackPos-(10-8)], 'expr' => $semStack[$stackPos-(10-10)], 'attrGroups' => $semStack[$stackPos-(10-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(10-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 9] = $this->tokenEndStack[$stackPos]; $stackPos -= 9; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 511:
+                                $semValue = new Expr\Closure(['static' => false, 'byRef' => $semStack[$stackPos-(9-3)], 'params' => $semStack[$stackPos-(9-5)], 'uses' => $semStack[$stackPos-(9-7)], 'returnType' => $semStack[$stackPos-(9-8)], 'stmts' => $semStack[$stackPos-(9-9)], 'attrGroups' => $semStack[$stackPos-(9-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(9-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 8] = $this->tokenEndStack[$stackPos]; $stackPos -= 8; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 512:
+                                $semValue = new Expr\Closure(['static' => true, 'byRef' => $semStack[$stackPos-(10-4)], 'params' => $semStack[$stackPos-(10-6)], 'uses' => $semStack[$stackPos-(10-8)], 'returnType' => $semStack[$stackPos-(10-9)], 'stmts' => $semStack[$stackPos-(10-10)], 'attrGroups' => $semStack[$stackPos-(10-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(10-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 9] = $this->tokenEndStack[$stackPos]; $stackPos -= 9; $semStack[$stackPos] = $semValue; goto nonTerminal42;
+                            case 513:
+                                $semValue = array(new Stmt\Class_(null, ['type' => $semStack[$stackPos-(8-2)], 'extends' => $semStack[$stackPos-(8-4)], 'implements' => $semStack[$stackPos-(8-5)], 'stmts' => $semStack[$stackPos-(8-7)], 'attrGroups' => $semStack[$stackPos-(8-1)]], $this->getAttributes($this->tokenStartStack[$stackPos-(8-1)], $this->tokenEndStack[$stackPos])), $semStack[$stackPos-(8-3)]);
+                                $this->checkClass($semValue[0], -1);
+                                $this->tokenEndStack[$stackPos - 7] = $this->tokenEndStack[$stackPos]; $stackPos -= 7; $semStack[$stackPos] = $semValue; $state = 1266; goto pushState;
+                            case 514:
+                                $semValue = new Expr\New_($semStack[$stackPos-(3-2)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal164;
+                            case 515:
+                                list($class, $ctorArgs) = $semStack[$stackPos-(2-2)]; $semValue = new Expr\New_($class, $ctorArgs, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal164;
+                            case 516:
+                                $semValue = new Expr\New_($semStack[$stackPos-(2-2)], [], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1269; goto pushState;
+                            case 517:
+                                goto nonTerminal157;
+                            case 518:
+                                goto nonTerminal157;
+                            case 519:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal162;
+                            case 520:
+                                $semValue = $semStack[$stackPos-(4-3)];
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal162;
+                            case 521:
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $state = 693; goto pushState;
+                            case 522:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; $state = 518; goto pushState;
+                            case 523:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 518; goto pushState;
+                            case 524:
+                                $semValue = new Node\ClosureUse($semStack[$stackPos-(2-2)], $semStack[$stackPos-(2-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal168;
+                            case 525:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 457; goto pushState;
+                            case 526:
+                                $semValue = new Expr\FuncCall($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1340; goto pushState;
+                            case 527:
+                                $semValue = new Expr\FuncCall($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1340; goto pushState;
+                            case 528:
+                                $semValue = new Expr\FuncCall($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1340; goto pushState;
+                            case 529:
+                                $semValue = new Expr\StaticCall($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 1340; goto pushState;
+                            case 530:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal19;
+                            case 531:
+                                goto nonTerminal19;
+                            case 532:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal73;
+                            case 533:
+                                $semValue = new Name($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal73;
+                            case 534:
+                                $semValue = new Name\FullyQualified(substr($semStack[$stackPos-(1-1)], 1), $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal73;
+                            case 535:
+                                $semValue = new Name\Relative(substr($semStack[$stackPos-(1-1)], 10), $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal73;
+                            case 536:
+                                goto nonTerminal158;
+                            case 537:
+                                goto nonTerminal158;
+                            case 538:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal158;
+                            case 539:
+                                $semValue = new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])); $this->errorState = 2;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal158;
+                            case 540:
+                                $state = 546; goto pushState;
+                            case 541:
+                                $state = 546; goto pushState;
+                            case 542:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 572; goto pushState;
+                            case 543:
+                                $semValue = array($semStack[$stackPos-(1-1)]); foreach ($semValue as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '`', $this->phpVersion->supportsUnicodeEscapes()); } };
+                                $semStack[$stackPos] = $semValue; $state = 572; goto pushState;
+                            case 544:
+                                foreach ($semStack[$stackPos-(1-1)] as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '`', $this->phpVersion->supportsUnicodeEscapes()); } }; $semValue = $semStack[$stackPos-(1-1)];
+                                $semStack[$stackPos] = $semValue; $state = 572; goto pushState;
+                            case 545:
+                                $semValue = array();
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal159;
+                            case 546:
+                                goto nonTerminal159;
+                            case 547:
+                                $semValue = new Expr\ConstFetch($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 548:
+                                $semValue = new Scalar\MagicConst\Line($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 549:
+                                $semValue = new Scalar\MagicConst\File($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 550:
+                                $semValue = new Scalar\MagicConst\Dir($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 551:
+                                $semValue = new Scalar\MagicConst\Class_($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 552:
+                                $semValue = new Scalar\MagicConst\Trait_($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 553:
+                                $semValue = new Scalar\MagicConst\Method($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 554:
+                                $semValue = new Scalar\MagicConst\Function_($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 555:
+                                $semValue = new Scalar\MagicConst\Namespace_($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 556:
+                                $semValue = new Scalar\MagicConst\Property($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal178;
+                            case 557:
+                                $semValue = new Expr\ClassConstFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal179;
+                            case 558:
+                                $semValue = new Expr\ClassConstFetch($semStack[$stackPos-(5-1)], $semStack[$stackPos-(5-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(5-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 4] = $this->tokenEndStack[$stackPos]; $stackPos -= 4; $semStack[$stackPos] = $semValue; goto nonTerminal179;
+                            case 559:
+                                $semValue = new Expr\ClassConstFetch($semStack[$stackPos-(3-1)], new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(3-3)],  $this->tokenEndStack[$stackPos-(3-3)])), $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos])); $this->errorState = 2;
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal179;
+                            case 560:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]); $attrs['kind'] = Expr\Array_::KIND_SHORT;
+                                $semValue = new Expr\Array_($semStack[$stackPos-(3-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal108;
+                            case 561:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]); $attrs['kind'] = Expr\Array_::KIND_LONG;
+                                $semValue = new Expr\Array_($semStack[$stackPos-(4-3)], $attrs);
+                                $this->createdArrays->offsetSet($semValue);
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal181;
+                            case 562:
+                                $semValue = $semStack[$stackPos-(1-1)]; $this->createdArrays->offsetSet($semValue);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal181;
+                            case 563:
+                                $semValue = Scalar\String_::fromString($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]), $this->phpVersion->supportsUnicodeEscapes());
+                                $semStack[$stackPos] = $semValue; goto nonTerminal181;
+                            case 564:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]); $attrs['kind'] = Scalar\String_::KIND_DOUBLE_QUOTED;
+                                foreach ($semStack[$stackPos-(3-2)] as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '"', $this->phpVersion->supportsUnicodeEscapes()); } }; $semValue = new Scalar\InterpolatedString($semStack[$stackPos-(3-2)], $attrs);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal181;
+                            case 565:
+                                $semValue = $this->parseLNumber($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]), $this->phpVersion->allowsInvalidOctals());
+                                $semStack[$stackPos] = $semValue; $state = 1248; goto pushState;
+                            case 566:
+                                $semValue = Scalar\Float_::fromString($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 1248; goto pushState;
+                            case 567:
+                                $state = 1248; goto pushState;
+                            case 568:
+                                $state = 1248; goto pushState;
+                            case 569:
+                                $state = 1248; goto pushState;
+                            case 570:
+                                $semValue = $this->parseDocString($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-2)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]), $this->getAttributes($this->tokenStartStack[$stackPos-(3-3)],  $this->tokenEndStack[$stackPos-(3-3)]), true);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1248; goto pushState;
+                            case 571:
+                                $semValue = $this->parseDocString($semStack[$stackPos-(2-1)], '', $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]), $this->getAttributes($this->tokenStartStack[$stackPos-(2-2)],  $this->tokenEndStack[$stackPos-(2-2)]), true);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 1248; goto pushState;
+                            case 572:
+                                $semValue = $this->parseDocString($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-2)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]), $this->getAttributes($this->tokenStartStack[$stackPos-(3-3)],  $this->tokenEndStack[$stackPos-(3-3)]), true);
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1248; goto pushState;
+                            case 573:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal59;
+                            case 574:
+                                goto nonTerminal59;
+                            case 575:
+                                $state = 547; goto pushState;
+                            case 576:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 547; goto pushState;
+                            case 577:
+                                $state = 547; goto pushState;
+                            case 578:
+                                $state = 547; goto pushState;
+                            case 579:
+                                $state = 547; goto pushState;
+                            case 580:
+                                $state = 343; goto pushState;
+                            case 581:
+                                $state = 343; goto pushState;
+                            case 582:
+                                $state = 458; goto pushState;
+                            case 583:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 458; goto pushState;
+                            case 584:
+                                $state = 458; goto pushState;
+                            case 585:
+                                $state = 458; goto pushState;
+                            case 586:
+                                $state = 548; goto pushState;
+                            case 587:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 548; goto pushState;
+                            case 588:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 548; goto pushState;
+                            case 589:
+                                $state = 548; goto pushState;
+                            case 590:
+                                $semValue = new Expr\MethodCall($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 548; goto pushState;
+                            case 591:
+                                $semValue = new Expr\NullsafeMethodCall($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $semStack[$stackPos-(4-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 548; goto pushState;
+                            case 592:
+                                $semValue = null;
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; $state = 700; goto pushState;
+                            case 593:
+                                $state = 700; goto pushState;
+                            case 594:
+                                goto nonTerminal66;
+                            case 595:
+                                goto nonTerminal66;
+                            case 596:
+                                $semValue = new Expr\PropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal66;
+                            case 597:
+                                $semValue = new Expr\NullsafePropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal66;
+                            case 598:
+                                goto nonTerminal133;
+                            case 599:
+                                $semValue = new Expr\Variable($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal133;
+                            case 600:
+                                $semValue = new Expr\Variable($semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal133;
+                            case 601:
+                                $semValue = new Expr\Variable(new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos])), $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos])); $this->errorState = 2;
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal133;
+                            case 602:
+                                $var = $semStack[$stackPos-(1-1)]->name; $semValue = \is_string($var) ? new Node\VarLikeIdentifier($var, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])) : $var;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal186;
+                            case 603:
+                                $semValue = new Expr\StaticPropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 1346; goto pushState;
+                            case 604:
+                                $state = 324; goto pushState;
+                            case 605:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 606:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 607:
+                                $semValue = new Expr\PropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 608:
+                                $semValue = new Expr\NullsafePropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 609:
+                                $semValue = new Expr\StaticPropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 610:
+                                $semValue = new Expr\StaticPropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 324; goto pushState;
+                            case 611:
+                                $state = 486; goto pushState;
+                            case 612:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; $state = 486; goto pushState;
+                            case 613:
+                                $state = 486; goto pushState;
+                            case 614:
+                                goto nonTerminal184;
+                            case 615:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal184;
+                            case 616:
+                                goto nonTerminal184;
+                            case 617:
+                                $semValue = new Expr\Error($this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos])); $this->errorState = 2;
+                                $semStack[$stackPos] = $semValue; goto nonTerminal184;
+                            case 618:
+                                $semValue = new Expr\List_($semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos])); $semValue->setAttribute('kind', Expr\List_::KIND_LIST);
+                                $this->postprocessList($semValue);
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal107;
+                            case 619:
+                                $semValue = $semStack[$stackPos-(1-1)]; $end = count($semValue)-1; if ($semValue[$end]->value instanceof Expr\Error) array_pop($semValue);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal180;
+                            case 620:
+                                $state = 34; goto pushState;
+                            case 621:
+                                /* do nothing -- prevent default action of $$=$semStack[$1]. See $551. */
+                                $semStack[$stackPos] = $semValue; $state = 34; goto pushState;
+                            case 622:
+                                $semStack[$stackPos-(3-1)][] = $semStack[$stackPos-(3-3)]; $semValue = $semStack[$stackPos-(3-1)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal187;
+                            case 623:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal187;
+                            case 624:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(1-1)], null, false, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 625:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(2-2)], null, true, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 626:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(1-1)], null, false, $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 627:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(3-3)], $semStack[$stackPos-(3-1)], false, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 628:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(4-4)], $semStack[$stackPos-(4-1)], true, $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 629:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(3-3)], $semStack[$stackPos-(3-1)], false, $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 630:
+                                $semValue = new Node\ArrayItem($semStack[$stackPos-(2-2)], null, false, $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]), true);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 631:
+                                /* Create an Error node now to remember the position. We'll later either report an error,
+                                or convert this into a null element, depending on whether this is a creation or destructuring context. */
+                                $attrs = $this->createEmptyElemAttributes($this->tokenPos);
+                                $semValue = new Node\ArrayItem(new Expr\Error($attrs), null, false, $attrs);
+                                ++$stackPos; $this->tokenStartStack[$stackPos] = $this->tokenPos; $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1]; $semStack[$stackPos] = $semValue; goto nonTerminal189;
+                            case 632:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal177;
+                            case 633:
+                                $semStack[$stackPos-(2-1)][] = $semStack[$stackPos-(2-2)]; $semValue = $semStack[$stackPos-(2-1)];
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal177;
+                            case 634:
+                                $semValue = array($semStack[$stackPos-(1-1)]);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal177;
+                            case 635:
+                                $semValue = array($semStack[$stackPos-(2-1)], $semStack[$stackPos-(2-2)]);
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; goto nonTerminal177;
+                            case 636:
+                                $attrs = $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]); $attrs['rawValue'] = $semStack[$stackPos-(1-1)]; $semValue = new Node\InterpolatedStringPart($semStack[$stackPos-(1-1)], $attrs);
+                                $semStack[$stackPos] = $semValue; goto nonTerminal176;
+                            case 637:
+                                $semValue = new Expr\Variable($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 604; goto pushState;
+                            case 638:
+                                goto nonTerminal190;
+                            case 639:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(4-1)], $semStack[$stackPos-(4-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(4-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 3] = $this->tokenEndStack[$stackPos]; $stackPos -= 3; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 640:
+                                $semValue = new Expr\PropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 641:
+                                $semValue = new Expr\NullsafePropertyFetch($semStack[$stackPos-(3-1)], $semStack[$stackPos-(3-3)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 642:
+                                $semValue = new Expr\Variable($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 643:
+                                $semValue = new Expr\Variable($semStack[$stackPos-(3-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(3-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 644:
+                                $semValue = new Expr\ArrayDimFetch($semStack[$stackPos-(6-2)], $semStack[$stackPos-(6-4)], $this->getAttributes($this->tokenStartStack[$stackPos-(6-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 5] = $this->tokenEndStack[$stackPos]; $stackPos -= 5; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 645:
+                                $semValue = $semStack[$stackPos-(3-2)];
+                                $this->tokenEndStack[$stackPos - 2] = $this->tokenEndStack[$stackPos]; $stackPos -= 2; $semStack[$stackPos] = $semValue; goto nonTerminal190;
+                            case 646:
+                                $semValue = new Scalar\String_($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 627; goto pushState;
+                            case 647:
+                                $semValue = $this->parseNumString($semStack[$stackPos-(1-1)], $this->getAttributes($this->tokenStartStack[$stackPos-(1-1)], $this->tokenEndStack[$stackPos]));
+                                $semStack[$stackPos] = $semValue; $state = 627; goto pushState;
+                            case 648:
+                                $semValue = $this->parseNumString('-' . $semStack[$stackPos-(2-2)], $this->getAttributes($this->tokenStartStack[$stackPos-(2-1)], $this->tokenEndStack[$stackPos]));
+                                $this->tokenEndStack[$stackPos - 1] = $this->tokenEndStack[$stackPos]; $stackPos -= 1; $semStack[$stackPos] = $semValue; $state = 627; goto pushState;
+                            case 649:
+                                $state = 627; goto pushState;
+                        }
 
-            },
-            477 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Ternary($self->semStack[$stackPos-(5-1)], $self->semStack[$stackPos-(5-3)], $self->semStack[$stackPos-(5-5)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            478 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Ternary($self->semStack[$stackPos-(4-1)], null, $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            479 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\BinaryOp\Coalesce($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            480 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Isset_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            481 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Empty_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            482 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Include_($self->semStack[$stackPos-(2-2)], Expr\Include_::TYPE_INCLUDE, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            483 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Include_($self->semStack[$stackPos-(2-2)], Expr\Include_::TYPE_INCLUDE_ONCE, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            484 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Eval_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            485 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Include_($self->semStack[$stackPos-(2-2)], Expr\Include_::TYPE_REQUIRE, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            486 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Include_($self->semStack[$stackPos-(2-2)], Expr\Include_::TYPE_REQUIRE_ONCE, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            487 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]);
-            $attrs['kind'] = $self->getIntCastKind($self->semStack[$stackPos-(2-1)]);
-            $self->semValue = new Expr\Cast\Int_($self->semStack[$stackPos-(2-2)], $attrs);
-            },
-            488 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]);
-            $attrs['kind'] = $self->getFloatCastKind($self->semStack[$stackPos-(2-1)]);
-            $self->semValue = new Expr\Cast\Double($self->semStack[$stackPos-(2-2)], $attrs);
-            },
-            489 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]);
-            $attrs['kind'] = $self->getStringCastKind($self->semStack[$stackPos-(2-1)]);
-            $self->semValue = new Expr\Cast\String_($self->semStack[$stackPos-(2-2)], $attrs);
-            },
-            490 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Cast\Array_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            491 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Cast\Object_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            492 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]);
-            $attrs['kind'] = $self->getBoolCastKind($self->semStack[$stackPos-(2-1)]);
-            $self->semValue = new Expr\Cast\Bool_($self->semStack[$stackPos-(2-2)], $attrs);
-            },
-            493 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Cast\Unset_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            494 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Cast\Void_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            495 => static function ($self, $stackPos) {
-                 $self->semValue = $self->createExitExpr($self->semStack[$stackPos-(2-1)], $stackPos-(2-1), $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            496 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ErrorSuppress($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            497 => null,
-            498 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ShellExec($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            499 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Print_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            500 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Yield_(null, null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            501 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Yield_($self->semStack[$stackPos-(2-2)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            502 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Yield_($self->semStack[$stackPos-(4-4)], $self->semStack[$stackPos-(4-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            503 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\YieldFrom($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            504 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Throw_($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            505 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrowFunction(['static' => false, 'byRef' => $self->semStack[$stackPos-(8-2)], 'params' => $self->semStack[$stackPos-(8-4)], 'returnType' => $self->semStack[$stackPos-(8-6)], 'expr' => $self->semStack[$stackPos-(8-8)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            },
-            506 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrowFunction(['static' => true, 'byRef' => $self->semStack[$stackPos-(9-3)], 'params' => $self->semStack[$stackPos-(9-5)], 'returnType' => $self->semStack[$stackPos-(9-7)], 'expr' => $self->semStack[$stackPos-(9-9)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            507 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Closure(['static' => false, 'byRef' => $self->semStack[$stackPos-(8-2)], 'params' => $self->semStack[$stackPos-(8-4)], 'uses' => $self->semStack[$stackPos-(8-6)], 'returnType' => $self->semStack[$stackPos-(8-7)], 'stmts' => $self->semStack[$stackPos-(8-8)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos]));
-            },
-            508 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Closure(['static' => true, 'byRef' => $self->semStack[$stackPos-(9-3)], 'params' => $self->semStack[$stackPos-(9-5)], 'uses' => $self->semStack[$stackPos-(9-7)], 'returnType' => $self->semStack[$stackPos-(9-8)], 'stmts' => $self->semStack[$stackPos-(9-9)], 'attrGroups' => []], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            509 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrowFunction(['static' => false, 'byRef' => $self->semStack[$stackPos-(9-3)], 'params' => $self->semStack[$stackPos-(9-5)], 'returnType' => $self->semStack[$stackPos-(9-7)], 'expr' => $self->semStack[$stackPos-(9-9)], 'attrGroups' => $self->semStack[$stackPos-(9-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            510 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrowFunction(['static' => true, 'byRef' => $self->semStack[$stackPos-(10-4)], 'params' => $self->semStack[$stackPos-(10-6)], 'returnType' => $self->semStack[$stackPos-(10-8)], 'expr' => $self->semStack[$stackPos-(10-10)], 'attrGroups' => $self->semStack[$stackPos-(10-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(10-1)], $self->tokenEndStack[$stackPos]));
-            },
-            511 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Closure(['static' => false, 'byRef' => $self->semStack[$stackPos-(9-3)], 'params' => $self->semStack[$stackPos-(9-5)], 'uses' => $self->semStack[$stackPos-(9-7)], 'returnType' => $self->semStack[$stackPos-(9-8)], 'stmts' => $self->semStack[$stackPos-(9-9)], 'attrGroups' => $self->semStack[$stackPos-(9-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(9-1)], $self->tokenEndStack[$stackPos]));
-            },
-            512 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Closure(['static' => true, 'byRef' => $self->semStack[$stackPos-(10-4)], 'params' => $self->semStack[$stackPos-(10-6)], 'uses' => $self->semStack[$stackPos-(10-8)], 'returnType' => $self->semStack[$stackPos-(10-9)], 'stmts' => $self->semStack[$stackPos-(10-10)], 'attrGroups' => $self->semStack[$stackPos-(10-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(10-1)], $self->tokenEndStack[$stackPos]));
-            },
-            513 => static function ($self, $stackPos) {
-                 $self->semValue = array(new Stmt\Class_(null, ['type' => $self->semStack[$stackPos-(8-2)], 'extends' => $self->semStack[$stackPos-(8-4)], 'implements' => $self->semStack[$stackPos-(8-5)], 'stmts' => $self->semStack[$stackPos-(8-7)], 'attrGroups' => $self->semStack[$stackPos-(8-1)]], $self->getAttributes($self->tokenStartStack[$stackPos-(8-1)], $self->tokenEndStack[$stackPos])), $self->semStack[$stackPos-(8-3)]);
-            $self->checkClass($self->semValue[0], -1);
-            },
-            514 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\New_($self->semStack[$stackPos-(3-2)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            515 => static function ($self, $stackPos) {
-                 list($class, $ctorArgs) = $self->semStack[$stackPos-(2-2)]; $self->semValue = new Expr\New_($class, $ctorArgs, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            516 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\New_($self->semStack[$stackPos-(2-2)], [], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            517 => null,
-            518 => null,
-            519 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            520 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(4-3)];
-            },
-            521 => null,
-            522 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            523 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            524 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ClosureUse($self->semStack[$stackPos-(2-2)], $self->semStack[$stackPos-(2-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            525 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            526 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\FuncCall($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            527 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\FuncCall($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            528 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\FuncCall($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            529 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\StaticCall($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            530 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            531 => null,
-            532 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            533 => static function ($self, $stackPos) {
-                 $self->semValue = new Name($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            534 => static function ($self, $stackPos) {
-                 $self->semValue = new Name\FullyQualified(substr($self->semStack[$stackPos-(1-1)], 1), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            535 => static function ($self, $stackPos) {
-                 $self->semValue = new Name\Relative(substr($self->semStack[$stackPos-(1-1)], 10), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            536 => null,
-            537 => null,
-            538 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            539 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->errorState = 2;
-            },
-            540 => null,
-            541 => null,
-            542 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            543 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]); foreach ($self->semValue as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '`', $self->phpVersion->supportsUnicodeEscapes()); } };
-            },
-            544 => static function ($self, $stackPos) {
-                 foreach ($self->semStack[$stackPos-(1-1)] as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '`', $self->phpVersion->supportsUnicodeEscapes()); } }; $self->semValue = $self->semStack[$stackPos-(1-1)];
-            },
-            545 => static function ($self, $stackPos) {
-                 $self->semValue = array();
-            },
-            546 => null,
-            547 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ConstFetch($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            548 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Line($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            549 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\File($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            550 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Dir($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            551 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Class_($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            552 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Trait_($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            553 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Method($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            554 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Function_($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            555 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Namespace_($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            556 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\MagicConst\Property($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            557 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ClassConstFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            558 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ClassConstFetch($self->semStack[$stackPos-(5-1)], $self->semStack[$stackPos-(5-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(5-1)], $self->tokenEndStack[$stackPos]));
-            },
-            559 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ClassConstFetch($self->semStack[$stackPos-(3-1)], new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(3-3)],  $self->tokenEndStack[$stackPos-(3-3)])), $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->errorState = 2;
-            },
-            560 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]); $attrs['kind'] = Expr\Array_::KIND_SHORT;
-            $self->semValue = new Expr\Array_($self->semStack[$stackPos-(3-2)], $attrs);
-            },
-            561 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]); $attrs['kind'] = Expr\Array_::KIND_LONG;
-            $self->semValue = new Expr\Array_($self->semStack[$stackPos-(4-3)], $attrs);
-            $self->createdArrays->offsetSet($self->semValue);
-            },
-            562 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)]; $self->createdArrays->offsetSet($self->semValue);
-            },
-            563 => static function ($self, $stackPos) {
-                 $self->semValue = Scalar\String_::fromString($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]), $self->phpVersion->supportsUnicodeEscapes());
-            },
-            564 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]); $attrs['kind'] = Scalar\String_::KIND_DOUBLE_QUOTED;
-            foreach ($self->semStack[$stackPos-(3-2)] as $s) { if ($s instanceof Node\InterpolatedStringPart) { $s->value = Node\Scalar\String_::parseEscapeSequences($s->value, '"', $self->phpVersion->supportsUnicodeEscapes()); } }; $self->semValue = new Scalar\InterpolatedString($self->semStack[$stackPos-(3-2)], $attrs);
-            },
-            565 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseLNumber($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]), $self->phpVersion->allowsInvalidOctals());
-            },
-            566 => static function ($self, $stackPos) {
-                 $self->semValue = Scalar\Float_::fromString($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            567 => null,
-            568 => null,
-            569 => null,
-            570 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseDocString($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-2)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]), $self->getAttributes($self->tokenStartStack[$stackPos-(3-3)],  $self->tokenEndStack[$stackPos-(3-3)]), true);
-            },
-            571 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseDocString($self->semStack[$stackPos-(2-1)], '', $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]), $self->getAttributes($self->tokenStartStack[$stackPos-(2-2)],  $self->tokenEndStack[$stackPos-(2-2)]), true);
-            },
-            572 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseDocString($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-2)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]), $self->getAttributes($self->tokenStartStack[$stackPos-(3-3)],  $self->tokenEndStack[$stackPos-(3-3)]), true);
-            },
-            573 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            574 => null,
-            575 => null,
-            576 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            577 => null,
-            578 => null,
-            579 => null,
-            580 => null,
-            581 => null,
-            582 => null,
-            583 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            584 => null,
-            585 => null,
-            586 => null,
-            587 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            588 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            589 => null,
-            590 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\MethodCall($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            591 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\NullsafeMethodCall($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->semStack[$stackPos-(4-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            592 => static function ($self, $stackPos) {
-                 $self->semValue = null;
-            },
-            593 => null,
-            594 => null,
-            595 => null,
-            596 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            597 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\NullsafePropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            598 => null,
-            599 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            600 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable($self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            601 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable(new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos])), $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos])); $self->errorState = 2;
-            },
-            602 => static function ($self, $stackPos) {
-                 $var = $self->semStack[$stackPos-(1-1)]->name; $self->semValue = \is_string($var) ? new Node\VarLikeIdentifier($var, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])) : $var;
-            },
-            603 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\StaticPropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            604 => null,
-            605 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            606 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            607 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            608 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\NullsafePropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            609 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\StaticPropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            610 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\StaticPropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            611 => null,
-            612 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            613 => null,
-            614 => null,
-            615 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            616 => null,
-            617 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Error($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->errorState = 2;
-            },
-            618 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\List_($self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos])); $self->semValue->setAttribute('kind', Expr\List_::KIND_LIST);
-            $self->postprocessList($self->semValue);
-            },
-            619 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(1-1)]; $end = count($self->semValue)-1; if ($self->semValue[$end]->value instanceof Expr\Error) array_pop($self->semValue);
-            },
-            620 => null,
-            621 => static function ($self, $stackPos) {
-                 /* do nothing -- prevent default action of $$=$self->semStack[$1]. See $551. */
-            },
-            622 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(3-1)][] = $self->semStack[$stackPos-(3-3)]; $self->semValue = $self->semStack[$stackPos-(3-1)];
-            },
-            623 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            624 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(1-1)], null, false, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            625 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(2-2)], null, true, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            626 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(1-1)], null, false, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            627 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(3-3)], $self->semStack[$stackPos-(3-1)], false, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            628 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(4-4)], $self->semStack[$stackPos-(4-1)], true, $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            629 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(3-3)], $self->semStack[$stackPos-(3-1)], false, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            630 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\ArrayItem($self->semStack[$stackPos-(2-2)], null, false, $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]), true);
-            },
-            631 => static function ($self, $stackPos) {
-                 /* Create an Error node now to remember the position. We'll later either report an error,
-             or convert this into a null element, depending on whether this is a creation or destructuring context. */
-          $attrs = $self->createEmptyElemAttributes($self->tokenPos);
-          $self->semValue = new Node\ArrayItem(new Expr\Error($attrs), null, false, $attrs);
-            },
-            632 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            633 => static function ($self, $stackPos) {
-                 $self->semStack[$stackPos-(2-1)][] = $self->semStack[$stackPos-(2-2)]; $self->semValue = $self->semStack[$stackPos-(2-1)];
-            },
-            634 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(1-1)]);
-            },
-            635 => static function ($self, $stackPos) {
-                 $self->semValue = array($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)]);
-            },
-            636 => static function ($self, $stackPos) {
-                 $attrs = $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]); $attrs['rawValue'] = $self->semStack[$stackPos-(1-1)]; $self->semValue = new Node\InterpolatedStringPart($self->semStack[$stackPos-(1-1)], $attrs);
-            },
-            637 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            638 => null,
-            639 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(4-1)], $self->semStack[$stackPos-(4-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(4-1)], $self->tokenEndStack[$stackPos]));
-            },
-            640 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\PropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            641 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\NullsafePropertyFetch($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            642 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            643 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\Variable($self->semStack[$stackPos-(3-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
-            },
-            644 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ArrayDimFetch($self->semStack[$stackPos-(6-2)], $self->semStack[$stackPos-(6-4)], $self->getAttributes($self->tokenStartStack[$stackPos-(6-1)], $self->tokenEndStack[$stackPos]));
-            },
-            645 => static function ($self, $stackPos) {
-                 $self->semValue = $self->semStack[$stackPos-(3-2)];
-            },
-            646 => static function ($self, $stackPos) {
-                 $self->semValue = new Scalar\String_($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            647 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseNumString($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
-            },
-            648 => static function ($self, $stackPos) {
-                 $self->semValue = $self->parseNumString('-' . $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
-            },
-            649 => null,
-        ];
+                        nonTerminal2:
+                        $idx = -337 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 2 ? $gotoTable[$idx] : 752;
+                        goto pushState;
+                        nonTerminal5:
+                        $idx = 173 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 5 ? $gotoTable[$idx] : 948;
+                        goto pushState;
+                        nonTerminal6:
+                        $idx = 244 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 6 ? $gotoTable[$idx] : 828;
+                        goto pushState;
+                        nonTerminal7:
+                        $idx = 253 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 7 ? $gotoTable[$idx] : 837;
+                        goto pushState;
+                        nonTerminal8:
+                        $idx = 170 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 8 ? $gotoTable[$idx] : 589;
+                        goto pushState;
+                        nonTerminal9:
+                        $idx = 10 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 9 ? $gotoTable[$idx] : 543;
+                        goto pushState;
+                        nonTerminal12:
+                        $idx = -101 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 12 ? $gotoTable[$idx] : 638;
+                        goto pushState;
+                        nonTerminal13:
+                        $idx = -147 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 13 ? $gotoTable[$idx] : 431;
+                        goto pushState;
+                        nonTerminal14:
+                        $idx = -78 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 14 ? $gotoTable[$idx] : 1349;
+                        goto pushState;
+                        nonTerminal15:
+                        $idx = -186 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 15 ? $gotoTable[$idx] : 924;
+                        goto pushState;
+                        nonTerminal16:
+                        $idx = 129 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 16 ? $gotoTable[$idx] : 1162;
+                        goto pushState;
+                        nonTerminal17:
+                        $idx = 80 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 17 ? $gotoTable[$idx] : 607;
+                        goto pushState;
+                        nonTerminal18:
+                        $idx = 138 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 18 ? $gotoTable[$idx] : 856;
+                        goto pushState;
+                        nonTerminal22:
+                        $idx = 62 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 22 ? $gotoTable[$idx] : 859;
+                        goto pushState;
+                        nonTerminal23:
+                        $idx = 159 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 23 ? $gotoTable[$idx] : 339;
+                        goto pushState;
+                        nonTerminal24:
+                        $idx = 204 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 24 ? $gotoTable[$idx] : 742;
+                        goto pushState;
+                        nonTerminal29:
+                        $idx = 161 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 29 ? $gotoTable[$idx] : 394;
+                        goto pushState;
+                        nonTerminal28:
+                        $idx = 143 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 28 ? $gotoTable[$idx] : 407;
+                        goto pushState;
+                        nonTerminal35:
+                        $idx = 117 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 35 ? $gotoTable[$idx] : 892;
+                        goto pushState;
+                        nonTerminal37:
+                        $idx = 134 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 37 ? $gotoTable[$idx] : 884;
+                        goto pushState;
+                        nonTerminal39:
+                        $idx = 140 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 39 ? $gotoTable[$idx] : 887;
+                        goto pushState;
+                        nonTerminal31:
+                        $idx = 70 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 31 ? $gotoTable[$idx] : 405;
+                        goto pushState;
+                        nonTerminal41:
+                        $idx = 69 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 41 ? $gotoTable[$idx] : 896;
+                        goto pushState;
+                        nonTerminal43:
+                        $idx = 238 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 43 ? $gotoTable[$idx] : 427;
+                        goto pushState;
+                        nonTerminal45:
+                        $idx = 270 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 45 ? $gotoTable[$idx] : 900;
+                        goto pushState;
+                        nonTerminal46:
+                        $idx = -384 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 46 ? $gotoTable[$idx] : 6;
+                        goto pushState;
+                        nonTerminal48:
+                        $idx = -712 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 48 ? $gotoTable[$idx] : 571;
+                        goto pushState;
+                        nonTerminal49:
+                        $idx = 257 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 49 ? $gotoTable[$idx] : 934;
+                        goto pushState;
+                        nonTerminal25:
+                        $idx = 289 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 25 ? $gotoTable[$idx] : 936;
+                        goto pushState;
+                        nonTerminal50:
+                        $idx = 326 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 50 ? $gotoTable[$idx] : 988;
+                        goto pushState;
+                        nonTerminal76:
+                        $idx = -31 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 76 ? $gotoTable[$idx] : 517;
+                        goto pushState;
+                        nonTerminal79:
+                        $idx = -173 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 79 ? $gotoTable[$idx] : 1129;
+                        goto pushState;
+                        nonTerminal80:
+                        $idx = 149 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 80 ? $gotoTable[$idx] : 594;
+                        goto pushState;
+                        nonTerminal26:
+                        $idx = 207 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 26 ? $gotoTable[$idx] : 907;
+                        goto pushState;
+                        nonTerminal27:
+                        $idx = 231 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 27 ? $gotoTable[$idx] : 908;
+                        goto pushState;
+                        nonTerminal83:
+                        $idx = 120 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 83 ? $gotoTable[$idx] : 456;
+                        goto pushState;
+                        nonTerminal92:
+                        $idx = 136 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 92 ? $gotoTable[$idx] : 972;
+                        goto pushState;
+                        nonTerminal84:
+                        $idx = -286 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 84 ? $gotoTable[$idx] : 485;
+                        goto pushState;
+                        nonTerminal85:
+                        $idx = 17 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 85 ? $gotoTable[$idx] : 633;
+                        goto pushState;
+                        nonTerminal93:
+                        $idx = -82 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 93 ? $gotoTable[$idx] : 980;
+                        goto pushState;
+                        nonTerminal65:
+                        $idx = -10 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 65 ? $gotoTable[$idx] : 928;
+                        goto pushState;
+                        nonTerminal96:
+                        $idx = 81 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 96 ? $gotoTable[$idx] : 994;
+                        goto pushState;
+                        nonTerminal97:
+                        $idx = -476 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 97 ? $gotoTable[$idx] : 357;
+                        goto pushState;
+                        nonTerminal99:
+                        $idx = 98 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 99 ? $gotoTable[$idx] : 750;
+                        goto pushState;
+                        nonTerminal103:
+                        $idx = 321 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 103 ? $gotoTable[$idx] : 1010;
+                        goto pushState;
+                        nonTerminal64:
+                        $idx = 186 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 64 ? $gotoTable[$idx] : 635;
+                        goto pushState;
+                        nonTerminal81:
+                        $idx = 52 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 81 ? $gotoTable[$idx] : 622;
+                        goto pushState;
+                        nonTerminal110:
+                        $idx = 119 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 110 ? $gotoTable[$idx] : 1032;
+                        goto pushState;
+                        nonTerminal115:
+                        $idx = 160 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 115 ? $gotoTable[$idx] : 26;
+                        goto pushState;
+                        nonTerminal89:
+                        $idx = 40 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 89 ? $gotoTable[$idx] : 443;
+                        goto pushState;
+                        nonTerminal118:
+                        $idx = -37 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 118 ? $gotoTable[$idx] : 1051;
+                        goto pushState;
+                        nonTerminal119:
+                        $idx = -51 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 119 ? $gotoTable[$idx] : 681;
+                        goto pushState;
+                        nonTerminal120:
+                        $idx = 21 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 120 ? $gotoTable[$idx] : 655;
+                        goto pushState;
+                        nonTerminal117:
+                        $idx = 163 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 117 ? $gotoTable[$idx] : 1050;
+                        goto pushState;
+                        nonTerminal121:
+                        $idx = 166 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 121 ? $gotoTable[$idx] : 1073;
+                        goto pushState;
+                        nonTerminal113:
+                        $idx = 158 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 113 ? $gotoTable[$idx] : 502;
+                        goto pushState;
+                        nonTerminal82:
+                        $idx = 53 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 82 ? $gotoTable[$idx] : 659;
+                        goto pushState;
+                        nonTerminal20:
+                        $idx = 116 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 20 ? $gotoTable[$idx] : 1297;
+                        goto pushState;
+                        nonTerminal130:
+                        $idx = 16 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 130 ? $gotoTable[$idx] : 1096;
+                        goto pushState;
+                        nonTerminal129:
+                        $idx = 167 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 129 ? $gotoTable[$idx] : 1087;
+                        goto pushState;
+                        nonTerminal132:
+                        $idx = 131 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 132 ? $gotoTable[$idx] : 1099;
+                        goto pushState;
+                        nonTerminal135:
+                        $idx = 67 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 135 ? $gotoTable[$idx] : 1103;
+                        goto pushState;
+                        nonTerminal86:
+                        $idx = -721 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 86 ? $gotoTable[$idx] : 645;
+                        goto pushState;
+                        nonTerminal147:
+                        $idx = -95 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 147 ? $gotoTable[$idx] : 25;
+                        goto pushState;
+                        nonTerminal150:
+                        $idx = 86 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 150 ? $gotoTable[$idx] : 1147;
+                        goto pushState;
+                        nonTerminal114:
+                        $idx = 14 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 114 ? $gotoTable[$idx] : 1045;
+                        goto pushState;
+                        nonTerminal62:
+                        $idx = 357 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 62 ? $gotoTable[$idx] : 1167;
+                        goto pushState;
+                        nonTerminal104:
+                        $idx = 380 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 104 ? $gotoTable[$idx] : 654;
+                        goto pushState;
+                        nonTerminal156:
+                        $idx = 325 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 156 ? $gotoTable[$idx] : 461;
+                        goto pushState;
+                        nonTerminal56:
+                        $idx = -23 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 56 ? $gotoTable[$idx] : 591;
+                        goto pushState;
+                        nonTerminal42:
+                        $idx = -1 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 42 ? $gotoTable[$idx] : 166;
+                        goto pushState;
+                        nonTerminal164:
+                        $idx = 194 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 164 ? $gotoTable[$idx] : 300;
+                        goto pushState;
+                        nonTerminal157:
+                        $idx = 189 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 157 ? $gotoTable[$idx] : 1174;
+                        goto pushState;
+                        nonTerminal162:
+                        $idx = -142 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 162 ? $gotoTable[$idx] : 503;
+                        goto pushState;
+                        nonTerminal168:
+                        $idx = 118 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 168 ? $gotoTable[$idx] : 1274;
+                        goto pushState;
+                        nonTerminal19:
+                        $idx = 66 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 19 ? $gotoTable[$idx] : 1291;
+                        goto pushState;
+                        nonTerminal73:
+                        $idx = -5 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 73 ? $gotoTable[$idx] : 400;
+                        goto pushState;
+                        nonTerminal158:
+                        $idx = 50 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 158 ? $gotoTable[$idx] : 460;
+                        goto pushState;
+                        nonTerminal159:
+                        $idx = 68 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 159 ? $gotoTable[$idx] : 1246;
+                        goto pushState;
+                        nonTerminal178:
+                        $idx = 157 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 178 ? $gotoTable[$idx] : 342;
+                        goto pushState;
+                        nonTerminal179:
+                        $idx = 250 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 179 ? $gotoTable[$idx] : 321;
+                        goto pushState;
+                        nonTerminal108:
+                        $idx = 141 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 108 ? $gotoTable[$idx] : 545;
+                        goto pushState;
+                        nonTerminal181:
+                        $idx = 296 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 181 ? $gotoTable[$idx] : 301;
+                        goto pushState;
+                        nonTerminal59:
+                        $idx = 251 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 59 ? $gotoTable[$idx] : 402;
+                        goto pushState;
+                        nonTerminal66:
+                        $idx = -63 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 66 ? $gotoTable[$idx] : 260;
+                        goto pushState;
+                        nonTerminal133:
+                        $idx = 162 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 133 ? $gotoTable[$idx] : 1337;
+                        goto pushState;
+                        nonTerminal186:
+                        $idx = 1 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 186 ? $gotoTable[$idx] : 1354;
+                        goto pushState;
+                        nonTerminal184:
+                        $idx = 151 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 184 ? $gotoTable[$idx] : 487;
+                        goto pushState;
+                        nonTerminal107:
+                        $idx = 452 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 107 ? $gotoTable[$idx] : 544;
+                        goto pushState;
+                        nonTerminal180:
+                        $idx = 292 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 180 ? $gotoTable[$idx] : 563;
+                        goto pushState;
+                        nonTerminal187:
+                        $idx = 308 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 187 ? $gotoTable[$idx] : 340;
+                        goto pushState;
+                        nonTerminal189:
+                        $idx = 341 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 189 ? $gotoTable[$idx] : 1374;
+                        goto pushState;
+                        nonTerminal177:
+                        $idx = 39 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 177 ? $gotoTable[$idx] : 314;
+                        goto pushState;
+                        nonTerminal176:
+                        $idx = -21 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 176 ? $gotoTable[$idx] : 1384;
+                        goto pushState;
+                        nonTerminal190:
+                        $idx = 273 + $stateStack[$stackPos - 1];
+                        $state = ($gotoCheck[$idx] ?? -1) === 190 ? $gotoTable[$idx] : 1385;
+                        goto pushState;
+                        pushState:
+                        $stateStack[$stackPos] = $state;
+                    } catch (Error $e) {
+                        if (-1 === $e->getStartLine()) {
+                            $e->setStartLine($tokens[$this->tokenPos]->line);
+                        }
+
+                        $this->emitError($e);
+                        // Can't recover from this type of error
+                        return null;
+                    }
+                } else {
+                    /* error */
+                    switch ($this->errorState) {
+                        case 0:
+                            $msg = $this->getErrorMessage($symbol, $state);
+                            $this->emitError(new Error($msg, $this->getAttributesForToken($this->tokenPos)));
+                            // Break missing intentionally
+                            // no break
+                        case 1:
+                        case 2:
+                            $this->errorState = 3;
+
+                            // Pop until error-expecting state uncovered
+                            while (!(
+                                (($idx = $actionBase[$state] + $errorSymbol) >= 0
+                                    && $idx < $actionTableSize && $actionCheck[$idx] === $errorSymbol)
+                                || ($state < $YY2TBLSTATE
+                                    && ($idx = $actionBase[$state + $numNonLeafStates] + $errorSymbol) >= 0
+                                    && $idx < $actionTableSize && $actionCheck[$idx] === $errorSymbol)
+                            ) || $actionTable[$idx] === $defaultAction) { // Not totally sure about this
+                                if ($stackPos <= 0) {
+                                    // Could not recover from error
+                                    return null;
+                                }
+                                $state = $stateStack[--$stackPos];
+                                //$this->tracePop($state);
+                            }
+
+                            //$this->traceShift($this->errorSymbol);
+                            ++$stackPos;
+                            $stateStack[$stackPos] = $state = $actionTable[$idx];
+
+                            // We treat the error symbol as being empty, so we reset the end attributes
+                            // to the end attributes of the last non-error symbol
+                            $this->tokenStartStack[$stackPos] = $this->tokenPos;
+                            $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1];
+                            break;
+
+                        case 3:
+                            if ($symbol === 0) {
+                                // Reached EOF without recovering from error
+                                return null;
+                            }
+
+                            //$this->traceDiscard($symbol);
+                            $symbol = self::SYMBOL_NONE;
+                            break 2;
+                    }
+                }
+
+                if ($state < $numNonLeafStates) {
+                    break;
+                }
+
+                /* >= numNonLeafStates means shift-and-reduce */
+                $rule = $state - $numNonLeafStates;
+            }
+        }
     }
 }
