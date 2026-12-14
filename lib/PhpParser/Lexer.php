@@ -27,7 +27,17 @@ class Lexer {
         }
 
         $tokens = @Token::tokenize($code);
-        $this->postprocessTokens($tokens, $errorHandler);
+
+        // PHP 8.1 already disambiguates ampersands. Unless the source contains a possible
+        // T_BAD_CHARACTER, only the last token needs checking. Preserve subclass hooks.
+        if (\PHP_VERSION_ID >= 80100
+            && (static::class === self::class || static::class === Lexer\Emulative::class)
+            && \preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $code) === 0
+        ) {
+            $this->finishTokenStream($tokens, $errorHandler);
+        } else {
+            $this->postprocessTokens($tokens, $errorHandler);
+        }
 
         return $tokens;
     }
@@ -68,12 +78,6 @@ class Lexer {
         //  * Add a sentinel token with ID 0.
 
         $numTokens = \count($tokens);
-        if ($numTokens === 0) {
-            // Empty input edge case: Just add the sentinel token.
-            $tokens[] = new Token(0, "\0", 1, 0);
-            return;
-        }
-
         for ($i = 0; $i < $numTokens; $i++) {
             $token = $tokens[$i];
             $id = $token->id;
@@ -92,6 +96,18 @@ class Lexer {
                     ? \T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG
                     : \T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG;
             }
+        }
+
+        $this->finishTokenStream($tokens, $errorHandler);
+    }
+
+    /** @param list<Token> $tokens */
+    private function finishTokenStream(array &$tokens, ErrorHandler $errorHandler): void {
+        $numTokens = \count($tokens);
+        if ($numTokens === 0) {
+            // Empty input edge case: Just add the sentinel token.
+            $tokens[] = new Token(0, "\0", 1, 0);
+            return;
         }
 
         // Check for unterminated comment

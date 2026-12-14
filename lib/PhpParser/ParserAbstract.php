@@ -71,7 +71,13 @@ abstract class ParserAbstract implements Parser {
     /** @var int[] Map of PHP token IDs to internal symbols */
     protected array $phpTokenToSymbol;
     /** @var array<int, bool> Map of PHP token IDs to drop */
-    protected array $dropTokens;
+    protected array $dropTokens = [
+        \T_WHITESPACE => true,
+        \T_OPEN_TAG => true,
+        \T_COMMENT => true,
+        \T_DOC_COMMENT => true,
+        \T_BAD_CHARACTER => true,
+    ];
     /** @var int[] Map of external symbols (static::T_*) to internal symbols */
     protected array $tokenToSymbol;
     /** @var string[] Map of symbols to their names */
@@ -139,6 +145,8 @@ abstract class ParserAbstract implements Parser {
 
     /** @var Token[] Tokens for the current parse */
     protected array $tokens;
+    /** @var list<int>|null Comment positions, if collected by doParse() */
+    private ?array $commentPositions = null;
     /** @var int Current position in token array */
     protected int $tokenPos;
 
@@ -166,9 +174,6 @@ abstract class ParserAbstract implements Parser {
 
         $this->initReduceCallbacks();
         $this->phpTokenToSymbol = $this->createTokenMap();
-        $this->dropTokens = array_fill_keys(
-            [\T_WHITESPACE, \T_OPEN_TAG, \T_COMMENT, \T_DOC_COMMENT, \T_BAD_CHARACTER], true
-        );
     }
 
     /**
@@ -192,6 +197,8 @@ abstract class ParserAbstract implements Parser {
         $this->tokens = [];
         $this->tokens = $this->lexer->tokenize($code, $this->errorHandler);
         $result = $this->doParse();
+        $commentPositions = $this->commentPositions;
+        $this->commentPositions = null;
 
         // Report errors for any empty elements used inside arrays. This is delayed until after the main parse,
         // because we don't know a priori whether a given array expression will be used in a destructuring context
@@ -214,9 +221,11 @@ abstract class ParserAbstract implements Parser {
         $this->createdArrays = null;
         $this->parenthesizedArrowFunctions = null;
 
-        if ($result !== null) {
-            $traverser = new NodeTraverser(new CommentAnnotatingVisitor($this->tokens));
-            $traverser->traverse($result);
+        if ($result !== null && $commentPositions !== []) {
+            $visitor = new CommentAnnotatingVisitor($this->tokens, $commentPositions);
+            // Advancing the array pointer in the visitor must not copy the list.
+            unset($commentPositions);
+            $visitor->annotate($result);
         }
 
         return $result;
@@ -271,6 +280,12 @@ abstract class ParserAbstract implements Parser {
         $unexpectedTokenRule = $this->unexpectedTokenRule;
         $errorSymbol = $this->errorSymbol;
 
+        // Semantic actions access the same stacks through the parser properties.
+        $semStack =& $this->semStack;
+        $tokenStartStack =& $this->tokenStartStack;
+        $tokenEndStack =& $this->tokenEndStack;
+        $commentPositions = [];
+
         for (;;) {
             //$this->traceNewState($state, $symbol);
 
@@ -278,20 +293,30 @@ abstract class ParserAbstract implements Parser {
                 $rule = $actionDefault[$state];
             } else {
                 if ($symbol === self::SYMBOL_NONE) {
-                    do {
-                        $token = $tokens[++$this->tokenPos];
+                    $tokenPos = $this->tokenPos;
+                    while (true) {
+                        $token = $tokens[++$tokenPos];
                         $tokenId = $token->id;
-                    } while (isset($dropTokens[$tokenId]));
+                        if ($tokenId === \T_WHITESPACE) {
+                            continue;
+                        }
 
-                    // Map the lexer token id to the internally used symbols.
-                    $tokenValue = $token->text;
-                    if (!isset($phpTokenToSymbol[$tokenId])) {
-                        throw new \RangeException(sprintf(
-                            'The lexer returned an invalid token (id=%d, value=%s)',
-                            $tokenId, $tokenValue
-                        ));
+                        // Dropped tokens have no entry in the symbol map.
+                        $symbol = $phpTokenToSymbol[$tokenId] ?? null;
+                        if ($symbol !== null) {
+                            break;
+                        }
+                        if ($tokenId === \T_COMMENT || $tokenId === \T_DOC_COMMENT) {
+                            $commentPositions[] = $tokenPos;
+                        } elseif (!isset($dropTokens[$tokenId])) {
+                            throw new \RangeException(sprintf(
+                                'The lexer returned an invalid token (id=%d, value=%s)',
+                                $tokenId, $token->text
+                            ));
+                        }
                     }
-                    $symbol = $phpTokenToSymbol[$tokenId];
+                    $this->tokenPos = $tokenPos;
+                    $tokenValue = $token->text;
 
                     //$this->traceRead($symbol);
                 }
@@ -315,9 +340,9 @@ abstract class ParserAbstract implements Parser {
 
                         ++$stackPos;
                         $stateStack[$stackPos] = $state = $action;
-                        $this->semStack[$stackPos] = $tokenValue;
-                        $this->tokenStartStack[$stackPos] = $this->tokenPos;
-                        $this->tokenEndStack[$stackPos] = $this->tokenPos;
+                        $semStack[$stackPos] = $tokenValue;
+                        $tokenStartStack[$stackPos] = $this->tokenPos;
+                        $tokenEndStack[$stackPos] = $this->tokenPos;
                         $symbol = self::SYMBOL_NONE;
 
                         if ($this->errorState) {
@@ -342,6 +367,7 @@ abstract class ParserAbstract implements Parser {
                 if ($rule === 0) {
                     /* accept */
                     //$this->traceAccept();
+                    $this->commentPositions = $commentPositions;
                     return $this->semValue;
                 }
                 if ($rule !== $unexpectedTokenRule) {
@@ -354,7 +380,7 @@ abstract class ParserAbstract implements Parser {
                         if ($callback !== null) {
                             $callback($this, $stackPos);
                         } elseif ($ruleLength > 1) {
-                            $this->semValue = $this->semStack[$stackPos - $ruleLength + 1];
+                            $this->semValue = $semStack[$stackPos - $ruleLength + 1];
                         }
                     } catch (Error $e) {
                         if (-1 === $e->getStartLine()) {
@@ -382,17 +408,17 @@ abstract class ParserAbstract implements Parser {
                         ++$stackPos;
                         $stateStack[$stackPos] = $state;
                         if ($callback !== null) {
-                            $this->semStack[$stackPos] = $this->semValue;
+                            $semStack[$stackPos] = $this->semValue;
                         }
                     } else {
-                        $lastTokenEnd = $this->tokenEndStack[$stackPos + $ruleLength];
+                        $lastTokenEnd = $tokenEndStack[$stackPos + $ruleLength];
                         ++$stackPos;
                         $stateStack[$stackPos]     = $state;
-                        $this->semStack[$stackPos] = $this->semValue;
-                        $this->tokenEndStack[$stackPos] = $lastTokenEnd;
+                        $semStack[$stackPos] = $this->semValue;
+                        $tokenEndStack[$stackPos] = $lastTokenEnd;
                         if ($ruleLength === 0) {
                             // Empty productions use the start attributes of the lookahead token.
-                            $this->tokenStartStack[$stackPos] = $this->tokenPos;
+                            $tokenStartStack[$stackPos] = $this->tokenPos;
                         }
                     }
                 } else {
@@ -414,7 +440,7 @@ abstract class ParserAbstract implements Parser {
                                 || ($state < $YY2TBLSTATE
                                     && ($idx = $actionBase[$state + $numNonLeafStates] + $errorSymbol) >= 0
                                     && $idx < $actionTableSize && $actionCheck[$idx] === $errorSymbol)
-                            ) || ($action = $actionTable[$idx]) === $defaultAction) { // Not totally sure about this
+                            ) || $actionTable[$idx] === $defaultAction) { // Not totally sure about this
                                 if ($stackPos <= 0) {
                                     // Could not recover from error
                                     return null;
@@ -425,12 +451,12 @@ abstract class ParserAbstract implements Parser {
 
                             //$this->traceShift($this->errorSymbol);
                             ++$stackPos;
-                            $stateStack[$stackPos] = $state = $action;
+                            $stateStack[$stackPos] = $state = $actionTable[$idx];
 
                             // We treat the error symbol as being empty, so we reset the end attributes
                             // to the end attributes of the last non-error symbol
-                            $this->tokenStartStack[$stackPos] = $this->tokenPos;
-                            $this->tokenEndStack[$stackPos] = $this->tokenEndStack[$stackPos - 1];
+                            $tokenStartStack[$stackPos] = $this->tokenPos;
+                            $tokenEndStack[$stackPos] = $tokenEndStack[$stackPos - 1];
                             break;
 
                         case 3:

@@ -32,6 +32,18 @@ abstract class ParserTestAbstract extends \PHPUnit\Framework\TestCase {
         $parser->parse('<?php /*');
     }
 
+    public function testCommentAnnotationOnParserReuse(): void {
+        $parser = $this->getParser(new Lexer());
+        $parser->parse('<?php /* previous */ echo 1;');
+        $this->assertSame([], $parser->parse('<?php echo 2;')[0]->getComments());
+
+        $stmts = $parser->parse('<?php /** Doc */ function f() { return foo(/* arg */ 1); } // end');
+        $this->assertSame('/** Doc */', $stmts[0]->getDocComment()->getText());
+        $arg = $stmts[0]->stmts[0]->expr->args[0];
+        $this->assertSame('/* arg */', $arg->getComments()[0]->getText());
+        $this->assertSame('// end', $stmts[1]->getComments()[0]->getText());
+    }
+
     public function testAttributeAssignment(): void {
         $lexer = new Lexer();
 
