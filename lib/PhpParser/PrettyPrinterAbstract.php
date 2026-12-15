@@ -716,6 +716,12 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 if (null !== $findToken) {
                     $subStartPos = $this->origTokens->findRight($pos, $findToken)
                         + (int) !$beforeToken;
+                } elseif ($key === 'Stmt_If->else') {
+                    // The "else" is the last part of the "if" and the original node has none, so it
+                    // has to go after the end of the original node. The current position is only
+                    // after the last statement/elseif, which would place the "else" inside the
+                    // closing brace of the preceding block if there are no elseifs.
+                    $subStartPos = max($pos, $endPos + 1);
                 } else {
                     $subStartPos = $pos;
                 }

@@ -201,3 +201,39 @@ try
 catch (Exception $e)
 {
 }
+-----
+<?php
+if ($a) {
+    foo();
+}
+
+if ($b) {}
+
+function f() {
+    if ($c) {
+        foo();
+    }
+    bar();
+}
+-----
+$stmts[0]->else = new Stmt\Else_([new Stmt\Expression(new Expr\FuncCall(new Node\Name('bar')))]);
+$stmts[1]->else = new Stmt\Else_([]);
+$stmts[2]->stmts[0]->else = new Stmt\Else_([]);
+-----
+<?php
+if ($a) {
+    foo();
+} else {
+    bar();
+}
+
+if ($b) {} else {
+}
+
+function f() {
+    if ($c) {
+        foo();
+    } else {
+    }
+    bar();
+}
