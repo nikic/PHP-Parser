@@ -114,7 +114,9 @@ class NodeTraverser implements NodeTraverserInterface {
                 $return = $visitor->enterNode($subNode);
                 if (null !== $return) {
                     if ($return instanceof Node) {
-                        $this->ensureReplacementReasonable($subNode, $return);
+                        if ($return !== $subNode) {
+                            $this->ensureReplacementReasonable($subNode, $return);
+                        }
                         $subNode = $node->$name = $return;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN === $return) {
                         $traverseChildren = false;
@@ -148,7 +150,9 @@ class NodeTraverser implements NodeTraverserInterface {
 
                 if (null !== $return) {
                     if ($return instanceof Node) {
-                        $this->ensureReplacementReasonable($subNode, $return);
+                        if ($return !== $subNode) {
+                            $this->ensureReplacementReasonable($subNode, $return);
+                        }
                         $subNode = $node->$name = $return;
                     } elseif (NodeVisitor::STOP_TRAVERSAL === $return) {
                         $this->stopTraversal = true;
@@ -196,7 +200,9 @@ class NodeTraverser implements NodeTraverserInterface {
                 $return = $visitor->enterNode($node);
                 if (null !== $return) {
                     if ($return instanceof Node) {
-                        $this->ensureReplacementReasonable($node, $return);
+                        if ($return !== $node) {
+                            $this->ensureReplacementReasonable($node, $return);
+                        }
                         $nodes[$i] = $node = $return;
                     } elseif (\is_array($return)) {
                         $doNodes[] = [$i, $return];
@@ -236,7 +242,9 @@ class NodeTraverser implements NodeTraverserInterface {
 
                 if (null !== $return) {
                     if ($return instanceof Node) {
-                        $this->ensureReplacementReasonable($node, $return);
+                        if ($return !== $node) {
+                            $this->ensureReplacementReasonable($node, $return);
+                        }
                         $nodes[$i] = $node = $return;
                     } elseif (\is_array($return)) {
                         $doNodes[] = [$i, $return];

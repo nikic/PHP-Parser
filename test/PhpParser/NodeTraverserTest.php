@@ -32,6 +32,23 @@ class NodeTraverserTest extends \PHPUnit\Framework\TestCase {
         ], $visitor->trace);
     }
 
+    public function testReturningSameNode(): void {
+        $str = new String_('Foo');
+        $print = new Expr\Print_($str);
+        $visitor = new NodeVisitorForTesting([
+            ['enterNode', $print, $print],
+            ['enterNode', $str, $str],
+            ['leaveNode', $str, $str],
+            ['leaveNode', $print, $print],
+        ]);
+        $observer = new NodeVisitorForTesting();
+        $traverser = new NodeTraverser($visitor, $observer);
+
+        $this->assertSame([$print], $traverser->traverse([$print]));
+        $this->assertSame($str, $print->expr);
+        $this->assertSame($visitor->trace, $observer->trace);
+    }
+
     public function testModifying(): void {
         $str1Node  = new String_('Foo');
         $str2Node  = new String_('Bar');
