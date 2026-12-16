@@ -116,8 +116,8 @@ class NodeTraverser implements NodeTraverserInterface {
                     if ($return instanceof Node) {
                         if ($return !== $subNode) {
                             $this->ensureReplacementReasonable($subNode, $return);
+                            $subNode = $node->$name = $return;
                         }
-                        $subNode = $node->$name = $return;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CHILDREN === $return) {
                         $traverseChildren = false;
                     } elseif (NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN === $return) {
@@ -152,8 +152,8 @@ class NodeTraverser implements NodeTraverserInterface {
                     if ($return instanceof Node) {
                         if ($return !== $subNode) {
                             $this->ensureReplacementReasonable($subNode, $return);
+                            $subNode = $node->$name = $return;
                         }
-                        $subNode = $node->$name = $return;
                     } elseif (NodeVisitor::STOP_TRAVERSAL === $return) {
                         $this->stopTraversal = true;
                         break 2;
@@ -202,8 +202,8 @@ class NodeTraverser implements NodeTraverserInterface {
                     if ($return instanceof Node) {
                         if ($return !== $node) {
                             $this->ensureReplacementReasonable($node, $return);
+                            $nodes[$i] = $node = $return;
                         }
-                        $nodes[$i] = $node = $return;
                     } elseif (\is_array($return)) {
                         $doNodes[] = [$i, $return];
                         continue 2;
@@ -244,8 +244,8 @@ class NodeTraverser implements NodeTraverserInterface {
                     if ($return instanceof Node) {
                         if ($return !== $node) {
                             $this->ensureReplacementReasonable($node, $return);
+                            $nodes[$i] = $node = $return;
                         }
-                        $nodes[$i] = $node = $return;
                     } elseif (\is_array($return)) {
                         $doNodes[] = [$i, $return];
                         break;
