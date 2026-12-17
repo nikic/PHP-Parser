@@ -46,7 +46,7 @@ class Float_ extends Scalar {
         $str = str_replace('_', '', $str);
 
         // Check whether this is one of the special integer notations.
-        if ('0' === $str[0]) {
+        if ('0' === $str[0] && '0' !== $str) {
             // hex
             if ('x' === $str[1] || 'X' === $str[1]) {
                 // PHP 8.6 warns when hexdec() produces a float.
