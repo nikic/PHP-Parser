@@ -477,7 +477,7 @@ the namespace prefix:
 use PhpParser\Node;
 use PhpParser\Node\Stmt;
 
-class NodeVisitor_NamespaceConverter extends \PhpParser\NodeVisitorAbstract
+class NamespaceConverter extends \PhpParser\NodeVisitorAbstract
 {
     public function leaveNode(Node $node) {
         if ($node instanceof Node\Name) {
@@ -485,10 +485,10 @@ class NodeVisitor_NamespaceConverter extends \PhpParser\NodeVisitorAbstract
         } elseif ($node instanceof Stmt\Class_
                   || $node instanceof Stmt\Interface_
                   || $node instanceof Stmt\Function_) {
-            $node->name = str_replace('\\', '_', $node->namespacedName->toString());
+            $node->name = new Node\Identifier(str_replace('\\', '_', $node->namespacedName->toString()));
         } elseif ($node instanceof Stmt\Const_) {
             foreach ($node->consts as $const) {
-                $const->name = str_replace('\\', '_', $const->namespacedName->toString());
+                $const->name = new Node\Identifier(str_replace('\\', '_', $const->namespacedName->toString()));
             }
         }
     }
@@ -504,7 +504,7 @@ use PhpParser\Node;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeVisitor;
 
-class NodeVisitor_NamespaceConverter extends \PhpParser\NodeVisitorAbstract
+class NamespaceConverter extends \PhpParser\NodeVisitorAbstract
 {
     public function leaveNode(Node $node) {
         if ($node instanceof Node\Name) {
@@ -512,13 +512,13 @@ class NodeVisitor_NamespaceConverter extends \PhpParser\NodeVisitorAbstract
         } elseif ($node instanceof Stmt\Class_
                   || $node instanceof Stmt\Interface_
                   || $node instanceof Stmt\Function_) {
-            $node->name = str_replace('\\', '_', $node->namespacedName->toString();
+            $node->name = new Node\Identifier(str_replace('\\', '_', $node->namespacedName->toString()));
         } elseif ($node instanceof Stmt\Const_) {
             foreach ($node->consts as $const) {
-                $const->name = str_replace('\\', '_', $const->namespacedName->toString());
+                $const->name = new Node\Identifier(str_replace('\\', '_', $const->namespacedName->toString()));
             }
         } elseif ($node instanceof Stmt\Namespace_) {
-            // returning an array merges is into the parent array
+            // returning an array merges it into the parent array
             return $node->stmts;
         } elseif ($node instanceof Stmt\Use_) {
             // remove use nodes altogether
