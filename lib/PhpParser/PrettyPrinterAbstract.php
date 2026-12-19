@@ -874,6 +874,11 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                         $this->setIndentLevel($origIndentLevel);
                         return null;
                     }
+
+                    // The kept tokens end at the removed node's comment, which may sit at another column.
+                    // Use this node's own indentation instead.
+                    $result = $this->replaceTrailingIndentation(
+                        $result, $this->origTokens->getTokenCode($pos, $commentStartPos, $indentAdjustment));
                 } else {
                     $result .= $this->origTokens->getTokenCode(
                         $pos, $commentStartPos, $indentAdjustment);
@@ -1051,6 +1056,25 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         }
 
         return $result;
+    }
+
+    /**
+     * Replace the indentation after the last newline of the result with the one after the last
+     * newline of the gap, if both end in a newline followed by whitespace only.
+     */
+    private function replaceTrailingIndentation(string $result, string $gap): string {
+        $resultNewlinePos = strrpos($result, "\n");
+        $gapNewlinePos = strrpos($gap, "\n");
+        if ($resultNewlinePos === false || $gapNewlinePos === false) {
+            return $result;
+        }
+
+        $gapIndentation = substr($gap, $gapNewlinePos + 1);
+        if (trim(substr($result, $resultNewlinePos + 1)) !== '' || trim($gapIndentation) !== '') {
+            return $result;
+        }
+
+        return substr($result, 0, $resultNewlinePos + 1) . $gapIndentation;
     }
 
     /**
