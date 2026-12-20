@@ -1,0 +1,62 @@
+Invalid anonymous class modifiers
+-----
+<?php
+
+new #[Example] readonly final class {};
+-----
+Cannot use the final modifier on an anonymous class from 3:25 to 3:29
+array(
+    0: Stmt_Expression(
+        expr: Expr_New(
+            class: Stmt_Class(
+                attrGroups: array(
+                    0: AttributeGroup(
+                        attrs: array(
+                            0: Attribute(
+                                name: Name(
+                                    name: Example
+                                )
+                                args: array(
+                                )
+                            )
+                        )
+                    )
+                )
+                flags: FINAL | READONLY (96)
+                name: null
+                extends: null
+                implements: array(
+                )
+                stmts: array(
+                )
+            )
+            args: array(
+            )
+        )
+    )
+)
+-----
+<?php
+
+new abstract class {};
+-----
+Cannot use the abstract modifier on an anonymous class from 3:5 to 3:12
+array(
+    0: Stmt_Expression(
+        expr: Expr_New(
+            class: Stmt_Class(
+                attrGroups: array(
+                )
+                flags: ABSTRACT (16)
+                name: null
+                extends: null
+                implements: array(
+                )
+                stmts: array(
+                )
+            )
+            args: array(
+            )
+        )
+    )
+)

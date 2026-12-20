@@ -1164,6 +1164,23 @@ abstract class ParserAbstract implements Parser {
     protected function checkClass(Class_ $node, int $namePos): void {
         $this->checkClassName($node->name, $namePos);
 
+        if ($node->isAnonymous() && ($node->isAbstract() || $node->isFinal())) {
+            $pos = $node->attrGroups
+                ? $node->attrGroups[count($node->attrGroups) - 1]->getEndTokenPos() + 1
+                : $node->getStartTokenPos();
+            for (; $pos <= $node->getEndTokenPos(); ++$pos) {
+                $id = $this->tokens[$pos]->id;
+                if ($id === \T_FINAL || $id === \T_ABSTRACT) {
+                    $modifier = $id === \T_FINAL ? 'final' : 'abstract';
+                    $this->emitError(new Error(
+                        "Cannot use the $modifier modifier on an anonymous class",
+                        $this->getAttributesForToken($pos)
+                    ));
+                    break;
+                }
+            }
+        }
+
         if ($node->extends && $node->extends->isSpecialClassName()) {
             $this->emitError(new Error(
                 sprintf('Cannot use \'%s\' as class name as it is reserved', $node->extends),
