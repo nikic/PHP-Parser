@@ -95,6 +95,10 @@ class NodeTraverser implements NodeTraverserInterface {
             $subNode = $node->$name;
 
             if (\is_array($subNode)) {
+                if (\count($subNode) === 0) {
+                    continue;
+                }
+
                 $node->$name = $this->traverseArray($subNode);
                 if ($this->stopTraversal) {
                     break;
