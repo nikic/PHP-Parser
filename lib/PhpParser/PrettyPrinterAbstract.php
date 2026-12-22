@@ -799,6 +799,7 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         $mapKey = $parentNodeClass . '->' . $subNodeName;
         $insertStr = $this->listInsertionMap[$mapKey] ?? null;
         $isStmtList = $subNodeName === 'stmts';
+        $listStartPos = $pos;
 
         $beforeFirstKeepOrReplace = true;
         $skipRemovedNode = false;
@@ -1003,8 +1004,22 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         }
 
         if ($skipRemovedNode) {
-            // TODO: Support removing single node.
-            return null;
+            // Lists that can be inserted into from "()" can also be emptied back to "()".
+            if (!empty($delayedAdd)
+                || ($this->emptyListInsertionMap[$mapKey][0] ?? null) !== '('
+            ) {
+                // TODO: Support removing all nodes from other list types.
+                return null;
+            }
+
+            $firstOrigNode = $origNodes[0];
+            $firstOrigComments = $firstOrigNode->getComments();
+            $firstStartPos = $firstOrigComments
+                ? $firstOrigComments[0]->getStartTokenPos()
+                : $firstOrigNode->getStartTokenPos();
+            $openPos = $this->origTokens->skipLeftWhitespace($firstStartPos - 1);
+            $result = $this->origTokens->getTokenCode($listStartPos, $openPos + 1, $indentAdjustment);
+            $pos = $this->origTokens->findRight($pos, ')');
         }
 
         if (!empty($delayedAdd)) {
