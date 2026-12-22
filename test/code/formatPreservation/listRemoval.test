@@ -216,3 +216,54 @@ unset($stmts[0]->stmts[0]->traits[0]);
 class Test {
     use B;
 }
+-----
+<?php
+$response
+    ->assertStatus(301)
+    ->assertSee('foo');
+-----
+$stmts[0]->expr->var->name = new Node\Identifier('assertMovedPermanently');
+$stmts[0]->expr->var->args = [];
+-----
+<?php
+$response
+    ->assertMovedPermanently()
+    ->assertSee('foo');
+-----
+<?php
+foo(
+    $a,
+    $b,
+);
+new Foo($a);
+-----
+$stmts[0]->expr->args = [];
+$stmts[1]->expr->args = [];
+-----
+<?php
+foo();
+new Foo();
+-----
+<?php
+function foo(
+    $a,
+    $b
+) {}
+#[A(1)] function ($a) {};
+-----
+$stmts[0]->params = [];
+$stmts[1]->expr->params = [];
+-----
+<?php
+function foo() {}
+#[A(1)] function () {};
+-----
+<?php
+class Test implements A {}
+-----
+$stmts[0]->implements = [];
+-----
+<?php
+class Test
+{
+}
