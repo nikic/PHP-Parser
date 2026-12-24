@@ -133,9 +133,9 @@ class Comment implements \JsonSerializable {
             //      */
             //
             // is handled by replacing the whitespace sequences before the * by a single space
-            return preg_replace('(^\s+\*)m', ' *', $text);
+            return preg_replace('(^[ \t]+\*)m', ' *', $text);
         }
-        if (preg_match('(^/\*\*?\s*\n)', $text) && preg_match('(\n(\s*)\*/$)', $text, $matches)) {
+        if (preg_match('(^/\*\*?\s*\n)', $text) && preg_match('(\n([ \t]*)\*/$)', $text, $matches)) {
             // Multi line comment of the type
             //
             //    /*
@@ -160,7 +160,7 @@ class Comment implements \JsonSerializable {
             // lines and the length of the "/* " opening sequence.
             $prefixLen = $this->getShortestWhitespacePrefixLen(substr($text, $newlinePos + 1));
             $removeLen = $prefixLen - strlen($matches[0]);
-            return preg_replace('(^\s{' . $removeLen . '})m', '', $text);
+            return preg_replace('(^[ \t]{' . $removeLen . '})m', '', $text);
         }
 
         // No idea how to format this comment, so simply return as is
@@ -170,7 +170,8 @@ class Comment implements \JsonSerializable {
     /**
      * Get length of shortest whitespace prefix (at the start of a line).
      *
-     * If there is a line with no prefix whitespace, 0 is a valid return value.
+     * If there is a line with no prefix whitespace, 0 is a valid return value. Lines that contain
+     * only whitespace are ignored. If there are no other lines, 0 is returned.
      *
      * @param string $str String to check
      * @return int Length in characters. Tabs count as single characters.
@@ -179,13 +180,17 @@ class Comment implements \JsonSerializable {
         $lines = explode("\n", $str);
         $shortestPrefixLen = \PHP_INT_MAX;
         foreach ($lines as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+
             preg_match('(^\s*)', $line, $matches);
             $prefixLen = strlen($matches[0]);
             if ($prefixLen < $shortestPrefixLen) {
                 $shortestPrefixLen = $prefixLen;
             }
         }
-        return $shortestPrefixLen;
+        return $shortestPrefixLen === \PHP_INT_MAX ? 0 : $shortestPrefixLen;
     }
 
     /**
