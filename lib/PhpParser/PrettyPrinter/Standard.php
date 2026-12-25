@@ -436,8 +436,16 @@ class Standard extends PrettyPrinterAbstract {
 
     protected function pExpr_BinaryOp_Pipe(BinaryOp\Pipe $node, int $precedence, int $lhsPrecedence): string {
         if ($node->right instanceof Expr\ArrowFunction) {
-            // Force parentheses around arrow functions.
-            $lhsPrecedence = $this->precedenceMap[Expr\ArrowFunction::class][0];
+            // Arrow functions on the right-hand side of |> must always be parenthesized.
+            [$opPrecedence, $newPrecedenceLHS] = $this->precedenceMap[BinaryOp\Pipe::class];
+            $prefix = '';
+            $suffix = '';
+            if ($opPrecedence >= $precedence) {
+                $prefix = '(';
+                $suffix = ')';
+            }
+            return $prefix . $this->p($node->left, $newPrecedenceLHS, $newPrecedenceLHS)
+                . ' |> (' . $this->p($node->right) . ')' . $suffix;
         }
         return $this->pInfixOp(BinaryOp\Pipe::class, $node->left, ' |> ', $node->right, $precedence, $lhsPrecedence);
     }
