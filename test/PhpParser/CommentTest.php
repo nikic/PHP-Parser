@@ -57,6 +57,19 @@ class CommentTest extends \PHPUnit\Framework\TestCase {
                 "/* Some text.\n       More text.\n         Indented text. */",
                 "/* Some text.\n   More text.\n     Indented text. */",
             ],
+            // empty lines are kept and do not affect the indentation
+            [
+                "/**\n     * Some text.\n\n     * Some more text.\n     */",
+                "/**\n * Some text.\n\n * Some more text.\n */"
+            ],
+            [
+                "/*\n        Some text.\n\n    */",
+                "/*\n    Some text.\n\n*/"
+            ],
+            [
+                "/* Some text.\n\n       More text.\n       Even more text. */",
+                "/* Some text.\n\n   More text.\n   Even more text. */"
+            ],
             // invalid comment -> no reformatting
             [
                 "hello\n    world",
