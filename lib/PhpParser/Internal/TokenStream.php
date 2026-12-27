@@ -227,7 +227,11 @@ class TokenStream {
             $token = $tokens[$pos];
             $id = $token->id;
             $text = $token->text;
-            if ($id === \T_CONSTANT_ENCAPSED_STRING || $id === \T_ENCAPSED_AND_WHITESPACE) {
+            if ($id === \T_CONSTANT_ENCAPSED_STRING || $id === \T_ENCAPSED_AND_WHITESPACE
+                || $id === \T_START_HEREDOC || $id === \T_INLINE_HTML || $id === \T_CLOSE_TAG
+            ) {
+                // Whitespace is part of the string or output. This includes whitespace following
+                // the newline at the end of a heredoc start or closing tag.
                 $result .= $text;
             } else {
                 // TODO Handle non-space indentation
