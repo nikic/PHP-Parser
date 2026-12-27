@@ -1,0 +1,88 @@
+Indentation of heredoc, nowdoc and inline HTML content
+-----
+<?php
+$heredoc = <<<EOT
+  Heredoc
+ $foo
+EOT;
+$nowdoc = <<<'EOT'
+  Nowdoc
+EOT;
+$flexible = <<<EOT
+    Flexible
+      heredoc
+    EOT;
+if ($b) {
+    ?>
+  <b>
+    HTML
+  </b>
+<?php
+}
+-----
+$stmts = [new Stmt\If_(new Expr\Variable('a'), ['stmts' => $stmts])];
+-----
+<?php
+
+if ($a) {
+    $heredoc = <<<EOT
+  Heredoc
+ $foo
+EOT;
+    $nowdoc = <<<'EOT'
+  Nowdoc
+EOT;
+    $flexible = <<<EOT
+    Flexible
+      heredoc
+    EOT;
+    if ($b) {
+        ?>
+  <b>
+    HTML
+  </b>
+<?php
+    }
+}
+-----
+<?php
+if ($a) {
+    if ($b) {
+        $heredoc = <<<EOT
+          Heredoc
+     $foo
+EOT;
+        $flexible = <<<EOT
+            Flexible
+              heredoc
+            EOT;
+        if ($c) {
+            ?>
+        <b>
+          HTML
+        </b>
+<?php
+        }
+    }
+}
+-----
+$stmts[0] = $stmts[0]->stmts[0];
+-----
+<?php
+if ($b) {
+    $heredoc = <<<EOT
+          Heredoc
+     $foo
+EOT;
+    $flexible = <<<EOT
+            Flexible
+              heredoc
+            EOT;
+    if ($c) {
+        ?>
+        <b>
+          HTML
+        </b>
+<?php
+        }
+}
