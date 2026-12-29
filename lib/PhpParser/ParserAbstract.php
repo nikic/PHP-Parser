@@ -141,6 +141,8 @@ abstract class ParserAbstract implements Parser {
     protected array $tokens;
     /** @var int Current position in token array */
     protected int $tokenPos;
+    /** @var list<int>|null Comment positions collected by doParse(), if available */
+    private ?array $commentPositions = null;
 
     /**
      * Initialize $reduceCallbacks map.
@@ -192,6 +194,8 @@ abstract class ParserAbstract implements Parser {
         $this->tokens = [];
         $this->tokens = $this->lexer->tokenize($code, $this->errorHandler);
         $result = $this->doParse();
+        $commentPositions = $this->commentPositions;
+        $this->commentPositions = null;
 
         // Report errors for any empty elements used inside arrays. This is delayed until after the main parse,
         // because we don't know a priori whether a given array expression will be used in a destructuring context
@@ -214,8 +218,10 @@ abstract class ParserAbstract implements Parser {
         $this->createdArrays = null;
         $this->parenthesizedArrowFunctions = null;
 
-        if ($result !== null) {
-            $traverser = new NodeTraverser(new CommentAnnotatingVisitor($this->tokens));
+        if ($result !== null && $commentPositions !== []) {
+            $traverser = new NodeTraverser(new CommentAnnotatingVisitor($this->tokens, $commentPositions));
+            // Let the visitor advance the array pointer without copying the positions.
+            unset($commentPositions);
             $traverser->traverse($result);
         }
 
@@ -251,6 +257,7 @@ abstract class ParserAbstract implements Parser {
 
         // Parser tables are read on every iteration: local variables are cheaper to access than properties.
         $tokens = $this->tokens;
+        $commentPositions = [];
         $dropTokens = $this->dropTokens;
         $phpTokenToSymbol = $this->phpTokenToSymbol;
         $actionBase = $this->actionBase;
@@ -278,20 +285,27 @@ abstract class ParserAbstract implements Parser {
                 $rule = $actionDefault[$state];
             } else {
                 if ($symbol === self::SYMBOL_NONE) {
-                    do {
+                    for (;;) {
                         $token = $tokens[++$this->tokenPos];
                         $tokenId = $token->id;
-                    } while (isset($dropTokens[$tokenId]));
+                        if (!isset($dropTokens[$tokenId])) {
+                            break;
+                        }
+                        // Record comments here so annotation need not scan the tokens again.
+                        if ($tokenId === \T_COMMENT || $tokenId === \T_DOC_COMMENT) {
+                            $commentPositions[] = $this->tokenPos;
+                        }
+                    }
 
                     // Map the lexer token id to the internally used symbols.
                     $tokenValue = $token->text;
-                    if (!isset($phpTokenToSymbol[$tokenId])) {
+                    $symbol = $phpTokenToSymbol[$tokenId] ?? null;
+                    if ($symbol === null) {
                         throw new \RangeException(sprintf(
                             'The lexer returned an invalid token (id=%d, value=%s)',
                             $tokenId, $tokenValue
                         ));
                     }
-                    $symbol = $phpTokenToSymbol[$tokenId];
 
                     //$this->traceRead($symbol);
                 }
@@ -342,6 +356,7 @@ abstract class ParserAbstract implements Parser {
                 if ($rule === 0) {
                     /* accept */
                     //$this->traceAccept();
+                    $this->commentPositions = $commentPositions;
                     return $this->semValue;
                 }
                 if ($rule !== $unexpectedTokenRule) {
