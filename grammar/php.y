@@ -215,7 +215,7 @@ optional_comma:
 ;
 
 attribute_decl:
-      class_name                                            { $$ = Node\Attribute[$1, []]; }
+      class_name                                            { $$ = new Node\Attribute($1, [], $1->getAttributes()); }
     | class_name argument_list                              { $$ = Node\Attribute[$1, $2]; }
 ;
 
@@ -308,14 +308,14 @@ non_empty_inline_use_declarations:
 
 unprefixed_use_declaration:
       namespace_name
-          { $$ = Node\UseItem[$1, null, Stmt\Use_::TYPE_UNKNOWN]; $this->checkUseUse($$, #1); }
+          { $$ = new Node\UseItem($1, null, Stmt\Use_::TYPE_UNKNOWN, $1->getAttributes()); $this->checkUseUse($$, #1); }
     | namespace_name T_AS identifier_not_reserved
           { $$ = Node\UseItem[$1, $3, Stmt\Use_::TYPE_UNKNOWN]; $this->checkUseUse($$, #3); }
 ;
 
 use_declaration:
       legacy_namespace_name
-          { $$ = Node\UseItem[$1, null, Stmt\Use_::TYPE_UNKNOWN]; $this->checkUseUse($$, #1); }
+          { $$ = new Node\UseItem($1, null, Stmt\Use_::TYPE_UNKNOWN, $1->getAttributes()); $this->checkUseUse($$, #1); }
     | legacy_namespace_name T_AS identifier_not_reserved
           { $$ = Node\UseItem[$1, $3, Stmt\Use_::TYPE_UNKNOWN]; $this->checkUseUse($$, #3); }
 ;
@@ -845,7 +845,7 @@ non_empty_static_var_list:
 ;
 
 static_var:
-      plain_variable                                        { $$ = Node\StaticVar[$1, null]; }
+      plain_variable                                        { $$ = new Node\StaticVar($1, null, $1->getAttributes()); }
     | plain_variable '=' expr                               { $$ = Node\StaticVar[$1, $3]; }
 ;
 
@@ -965,7 +965,7 @@ property_decl_name:
 ;
 
 property_declaration:
-      property_decl_name                                    { $$ = Node\PropertyItem[$1, null]; }
+      property_decl_name                                    { $$ = new Node\PropertyItem($1, null, $1->getAttributes()); }
     | property_decl_name '=' expr                           { $$ = Node\PropertyItem[$1, $3]; }
 ;
 
