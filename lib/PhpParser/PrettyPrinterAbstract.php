@@ -867,6 +867,15 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                     $commentStartPos = $itemStartPos;
                 }
 
+                // Parentheses are not part of the node, so they have to be handled separately.
+                $origHasParens = $this->needsParensInList($parentNodeClass, $origArrItem);
+                $hasParens = $this->needsParensInList($parentNodeClass, $arrItem);
+                $outerStartPos = $commentStartPos;
+                if ($origHasParens) {
+                    $outerStartPos = $this->origTokens->skipLeftWhitespace($itemStartPos - 1);
+                    $commentStartPos = max($commentStartPos, $outerStartPos + 1);
+                }
+
                 if ($skipRemovedNode) {
                     if ($isStmtList && $this->origTokens->haveTagInRange($pos, $itemStartPos)) {
                         // We'd remove an opening/closing PHP tag.
@@ -876,7 +885,7 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                     }
                 } else {
                     $result .= $this->origTokens->getTokenCode(
-                        $pos, $commentStartPos, $indentAdjustment);
+                        $pos, $outerStartPos, $indentAdjustment);
                 }
 
                 if (!empty($delayedAdd)) {
@@ -889,7 +898,11 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                             }
                         }
 
-                        $this->safeAppend($result, $this->p($delayedAddNode, self::MAX_PRECEDENCE, self::MAX_PRECEDENCE, true));
+                        $addedCode = $this->p($delayedAddNode, self::MAX_PRECEDENCE, self::MAX_PRECEDENCE, true);
+                        if ($this->needsParensInList($parentNodeClass, $delayedAddNode)) {
+                            $addedCode = '(' . $addedCode . ')';
+                        }
+                        $this->safeAppend($result, $addedCode);
 
                         if ($insertNewline) {
                             $result .= $insertStr . $this->nl;
@@ -899,6 +912,12 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                     }
 
                     $delayedAdd = [];
+                }
+
+                if ($hasParens) {
+                    $result .= $origHasParens
+                        ? $this->origTokens->getTokenCode($outerStartPos, $commentStartPos, $indentAdjustment)
+                        : '(';
                 }
 
                 if ($comments !== $origComments) {
@@ -942,6 +961,8 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
 
                 $itemStartPos = $pos;
                 $itemEndPos = $pos - 1;
+                $origHasParens = false;
+                $hasParens = $this->needsParensInList($parentNodeClass, $arrItem);
 
                 $origIndentLevel = $this->indentLevel;
                 $this->setIndentLevel($lastElemIndentLevel);
@@ -954,6 +975,10 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                     }
                 } else {
                     $result .= $insertStr;
+                }
+
+                if ($hasParens) {
+                    $result .= '(';
                 }
             } elseif ($diffType === DiffElem::TYPE_REMOVE) {
                 if (!$origArrItem instanceof Node) {
@@ -969,6 +994,11 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 $origComments = $origArrItem->getComments();
                 if ($origComments) {
                     $itemStartPos = $origComments[0]->getStartTokenPos();
+                }
+
+                if ($this->needsParensInList($parentNodeClass, $origArrItem)) {
+                    $itemStartPos = $this->origTokens->skipLeftWhitespace($origArrItem->getStartTokenPos() - 1);
+                    $itemEndPos = $this->origTokens->skipRightWhitespace($itemEndPos + 1);
                 }
 
                 if ($i === 0) {
@@ -998,8 +1028,18 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
             }
             $this->safeAppend($result, $res);
 
-            $this->setIndentLevel($origIndentLevel);
             $pos = $itemEndPos + 1;
+            if ($origHasParens) {
+                $outerEndPos = $this->origTokens->skipRightWhitespace($pos) + 1;
+                if ($hasParens) {
+                    $result .= $this->origTokens->getTokenCode($pos, $outerEndPos, $indentAdjustment);
+                }
+                $pos = $outerEndPos;
+            } elseif ($hasParens) {
+                $result .= ')';
+            }
+
+            $this->setIndentLevel($origIndentLevel);
         }
 
         if ($skipRemovedNode) {
@@ -1051,6 +1091,15 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
         }
 
         return $result;
+    }
+
+    /**
+     * Whether a node has parentheses around it when it is part of the given node list.
+     *
+     * The positions of the node do not include them.
+     */
+    private function needsParensInList(string $parentNodeClass, Node $node): bool {
+        return $parentNodeClass === UnionType::class && $node instanceof IntersectionType;
     }
 
     /**

@@ -1,0 +1,99 @@
+Changes to union types that contain intersection types
+-----
+<?php
+function f(
+    int | ( A & B )  $x,
+    ( A & B ) | int  $y
+) {}
+-----
+$stmts[0]->params[0]->type->types[] = new Node\Identifier('null');
+$stmts[0]->params[1]->type->types[] = new Node\Identifier('null');
+-----
+<?php
+function f(
+    int | ( A & B )|null  $x,
+    ( A & B ) | int|null  $y
+) {}
+-----
+<?php
+function f(
+    int | ( A & B )  $x,
+    ( A & B ) | int  $y
+) {}
+-----
+array_unshift($stmts[0]->params[0]->type->types, new Node\Identifier('null'));
+array_unshift($stmts[0]->params[1]->type->types, new Node\Identifier('null'));
+-----
+<?php
+function f(
+    null|int | ( A & B )  $x,
+    null|( A & B ) | int  $y
+) {}
+-----
+<?php
+function f(
+    int | ( A & B ) | string  $x,
+    ( A & B ) | int | string  $y
+) {}
+-----
+array_splice($stmts[0]->params[0]->type->types, 1, 1);
+array_splice($stmts[0]->params[1]->type->types, 0, 1);
+-----
+<?php
+function f(
+    int | string  $x,
+    int | string  $y
+) {}
+-----
+<?php
+function f(
+    int | ( A & B ) | string  $x,
+    int | string | (/* a */ A & B /* b */)  $y
+) {}
+-----
+array_splice($stmts[0]->params[0]->type->types, 0, 1);
+array_splice($stmts[0]->params[1]->type->types, 0, 1);
+-----
+<?php
+function f(
+    ( A & B ) | string  $x,
+    string | (/* a */ A & B /* b */)  $y
+) {}
+-----
+<?php
+function f(
+    int | ( A & B )  $x,
+    ( A & B ) | int  $y
+) {}
+-----
+$stmts[0]->params[0]->type->types[1] = new Node\Identifier('null');
+$stmts[0]->params[1]->type->types[1] = new Node\IntersectionType([new Node\Name('C'), new Node\Name('D')]);
+-----
+<?php
+function f(
+    int | null  $x,
+    ( A & B ) | (C&D)  $y
+) {}
+-----
+<?php
+function f(
+    int | string  $x,
+    int | string  $y
+) {}
+-----
+$stmts[0]->params[0]->type->types[] = new Node\IntersectionType([new Node\Name('A'), new Node\Name('B')]);
+array_unshift($stmts[0]->params[1]->type->types, new Node\IntersectionType([new Node\Name('A'), new Node\Name('B')]));
+-----
+<?php
+function f(
+    int | string|(A&B)  $x,
+    (A&B)|int | string  $y
+) {}
+-----
+<?php
+function f(int | ( A & B ) $x) {}
+-----
+$stmts[0]->params[0]->type->types[1]->types[] = new Node\Name('C');
+-----
+<?php
+function f(int | ( A & B&C ) $x) {}
