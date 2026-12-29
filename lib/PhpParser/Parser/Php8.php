@@ -1420,7 +1420,7 @@ class Php8 extends \PhpParser\ParserAbstract
             101 => null,
             102 => null,
             103 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\Attribute($self->semStack[$stackPos-(1-1)], [], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
+                 $self->semValue = new Node\Attribute($self->semStack[$stackPos-(1-1)], [], $self->semStack[$stackPos-(1-1)]->getAttributes());
             },
             104 => static function ($self, $stackPos) {
                  $self->semValue = new Node\Attribute($self->semStack[$stackPos-(2-1)], $self->semStack[$stackPos-(2-2)], $self->getAttributes($self->tokenStartStack[$stackPos-(2-1)], $self->tokenEndStack[$stackPos]));
@@ -1513,13 +1513,13 @@ class Php8 extends \PhpParser\ParserAbstract
                  $self->semValue = array($self->semStack[$stackPos-(1-1)]);
             },
             137 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(1-1));
+                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->semStack[$stackPos-(1-1)]->getAttributes()); $self->checkUseUse($self->semValue, $stackPos-(1-1));
             },
             138 => static function ($self, $stackPos) {
                  $self->semValue = new Node\UseItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(3-3));
             },
             139 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(1-1));
+                 $self->semValue = new Node\UseItem($self->semStack[$stackPos-(1-1)], null, Stmt\Use_::TYPE_UNKNOWN, $self->semStack[$stackPos-(1-1)]->getAttributes()); $self->checkUseUse($self->semValue, $stackPos-(1-1));
             },
             140 => static function ($self, $stackPos) {
                  $self->semValue = new Node\UseItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], Stmt\Use_::TYPE_UNKNOWN, $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos])); $self->checkUseUse($self->semValue, $stackPos-(3-3));
@@ -2115,7 +2115,7 @@ class Php8 extends \PhpParser\ParserAbstract
                  $self->semValue = array($self->semStack[$stackPos-(1-1)]);
             },
             353 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\StaticVar($self->semStack[$stackPos-(1-1)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
+                 $self->semValue = new Node\StaticVar($self->semStack[$stackPos-(1-1)], null, $self->semStack[$stackPos-(1-1)]->getAttributes());
             },
             354 => static function ($self, $stackPos) {
                  $self->semValue = new Node\StaticVar($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
@@ -2251,7 +2251,7 @@ class Php8 extends \PhpParser\ParserAbstract
                  $self->semValue = new Node\VarLikeIdentifier(substr($self->semStack[$stackPos-(1-1)], 1), $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
             },
             400 => static function ($self, $stackPos) {
-                 $self->semValue = new Node\PropertyItem($self->semStack[$stackPos-(1-1)], null, $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
+                 $self->semValue = new Node\PropertyItem($self->semStack[$stackPos-(1-1)], null, $self->semStack[$stackPos-(1-1)]->getAttributes());
             },
             401 => static function ($self, $stackPos) {
                  $self->semValue = new Node\PropertyItem($self->semStack[$stackPos-(3-1)], $self->semStack[$stackPos-(3-3)], $self->getAttributes($self->tokenStartStack[$stackPos-(3-1)], $self->tokenEndStack[$stackPos]));
