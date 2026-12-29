@@ -185,10 +185,31 @@ class ConstExprEvaluator {
     private function evaluateBinaryOp(Expr\BinaryOp $expr) {
         if ($expr instanceof Expr\BinaryOp\Coalesce
             && $expr->left instanceof Expr\ArrayDimFetch
+            && null !== $expr->left->dim
         ) {
-            // This needs to be special cased to respect BP_VAR_IS fetch semantics
-            return $this->evaluate($expr->left->var)[$this->evaluate($expr->left->dim)]
-                ?? $this->evaluate($expr->right);
+            // This needs to be special cased to respect BP_VAR_IS fetch semantics.
+            // The whole chain of fetches is suppressed, not just the outermost one:
+            // in [][0][1] ?? 2 the missing intermediate element must not raise a
+            // warning either. The dimensions themselves are still evaluated, as
+            // PHP evaluates them even if an intermediate element is missing.
+            $dims = [];
+            $var = $expr->left;
+            while ($var instanceof Expr\ArrayDimFetch && null !== $var->dim) {
+                $dims[] = $var->dim;
+                $var = $var->var;
+            }
+            $value = $this->evaluate($var);
+            $evaluatedDims = [];
+            foreach (array_reverse($dims) as $dim) {
+                $evaluatedDims[] = $this->evaluate($dim);
+            }
+            foreach ($evaluatedDims as $dim) {
+                if (!isset($value[$dim])) {
+                    return $this->evaluate($expr->right);
+                }
+                $value = $value[$dim];
+            }
+            return $value;
         }
 
         // The evaluate() calls are repeated in each branch, because some of the operators are
