@@ -24,6 +24,10 @@ class CommentAnnotatingVisitor extends NodeVisitorAbstract {
     public function __construct(array $tokens, ?array $commentPositions = null) {
         $this->tokens = $tokens;
         if ($commentPositions !== null) {
+            // enterNode() reads the positions through the array pointer, so it must be at the start.
+            if (\key($commentPositions) !== 0) {
+                reset($commentPositions);
+            }
             $this->commentPositions = $commentPositions;
             return;
         }

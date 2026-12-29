@@ -33,4 +33,31 @@ class CommentPositionTest extends \PHPUnit\Framework\TestCase {
         $traverser->traverse($stmts);
         $this->assertEquals($comments, $stmts[0]->getComments());
     }
+
+    /** @dataProvider provideTestAdvancedPositionsPointer */
+    public function testAdvancedPositionsPointer(int $advance): void {
+        $parser = (new ParserFactory())->createForNewestSupportedVersion();
+        $stmts = $parser->parse('<?php /* a */ echo 1; /* b */ echo 2;');
+        $tokens = $parser->getTokens();
+        $positions = [];
+        foreach ($tokens as $i => $token) {
+            if ($token->id === \T_COMMENT) {
+                $positions[] = $i;
+            }
+        }
+        $stmts[0]->setAttribute('comments', []);
+        $stmts[1]->setAttribute('comments', []);
+
+        for ($i = 0; $i < $advance; $i++) {
+            next($positions);
+        }
+        $traverser = new NodeTraverser(new CommentAnnotatingVisitor($tokens, $positions));
+        $traverser->traverse($stmts);
+        $this->assertSame('/* a */', $stmts[0]->getComments()[0]->getText());
+        $this->assertSame('/* b */', $stmts[1]->getComments()[0]->getText());
+    }
+
+    public static function provideTestAdvancedPositionsPointer(): array {
+        return [[0], [1], [2]];
+    }
 }
