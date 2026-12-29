@@ -19,9 +19,18 @@ class CommentAnnotatingVisitor extends NodeVisitorAbstract {
      * Create a comment annotation visitor.
      *
      * @param Token[] $tokens Token array
+     * @param list<int>|null $commentPositions Comment token positions in source order, if known
      */
-    public function __construct(array $tokens) {
+    public function __construct(array $tokens, ?array $commentPositions = null) {
         $this->tokens = $tokens;
+        if ($commentPositions !== null) {
+            // enterNode() reads the positions through the array pointer, so it must be at the start.
+            if (\key($commentPositions) !== 0) {
+                reset($commentPositions);
+            }
+            $this->commentPositions = $commentPositions;
+            return;
+        }
 
         // Collect positions of comments. We use this to avoid traversing parts of the AST where
         // there are no comments.
