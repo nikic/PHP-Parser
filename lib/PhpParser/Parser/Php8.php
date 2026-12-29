@@ -2692,7 +2692,7 @@ class Php8 extends \PhpParser\ParserAbstract
             },
             549 => null,
             550 => static function ($self, $stackPos) {
-                 $self->semValue = new Expr\ConstFetch($self->semStack[$stackPos-(1-1)], $self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));
+                 $self->semValue = new Expr\ConstFetch($self->semStack[$stackPos-(1-1)], $self->semStack[$stackPos-(1-1)]->getAttributes());
             },
             551 => static function ($self, $stackPos) {
                  $self->semValue = new Scalar\MagicConst\Line($self->getAttributes($self->tokenStartStack[$stackPos-(1-1)], $self->tokenEndStack[$stackPos]));

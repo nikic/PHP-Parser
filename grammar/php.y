@@ -1247,7 +1247,7 @@ ctor_arguments:
 ;
 
 constant:
-      name                                                  { $$ = Expr\ConstFetch[$1]; }
+      name                                                  { $$ = new Expr\ConstFetch($1, $1->getAttributes()); }
     | T_LINE                                                { $$ = Scalar\MagicConst\Line[]; }
     | T_FILE                                                { $$ = Scalar\MagicConst\File[]; }
     | T_DIR                                                 { $$ = Scalar\MagicConst\Dir[]; }
