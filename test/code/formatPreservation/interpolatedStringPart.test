@@ -1,0 +1,22 @@
+Changing the literal part of an interpolated string
+-----
+<?php
+$a  =  "foo $x bar";
+$b  =  "foo $x bar";
+$c  =  `ls $x foo`;
+$d  =  <<<STR
+foo $x bar
+STR;
+-----
+$stmts[0]->expr->expr->parts[0]->value = 'a "quoted" ';
+$stmts[1]->expr->expr->parts[2] = new Node\InterpolatedStringPart(' $y');
+$stmts[2]->expr->expr->parts[0]->value = 'cat ';
+$stmts[3]->expr->expr->parts[2]->value = ' baz';
+-----
+<?php
+$a  =  "a \"quoted\" {$x} bar";
+$b  =  "foo {$x} \$y";
+$c  =  `cat {$x} foo`;
+$d  =  <<<STR
+foo {$x} baz
+STR;
