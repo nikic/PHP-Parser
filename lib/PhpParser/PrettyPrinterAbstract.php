@@ -848,6 +848,17 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                     return null;
                 }
 
+                if ($arrItem instanceof Node\InterpolatedStringPart) {
+                    // Escaping depends on the enclosing string, so a new or changed part cannot be
+                    // printed on its own.
+                    $origPart = $arrItem->getAttribute('origNode');
+                    if (!$origPart instanceof Node\InterpolatedStringPart
+                        || $origPart->value !== $arrItem->value
+                    ) {
+                        return null;
+                    }
+                }
+
                 $itemStartPos = $origArrItem->getStartTokenPos();
                 $itemEndPos = $origArrItem->getEndTokenPos();
                 \assert($itemStartPos >= 0 && $itemEndPos >= 0 && $itemStartPos >= $pos);
