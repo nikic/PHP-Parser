@@ -663,6 +663,31 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 }
 
                 if (is_array($subNode) && is_array($origSubNode)) {
+                    if ($node instanceof Expr\New_ && $subNodeName === 'args'
+                        && $origNode instanceof Expr\New_
+                    ) {
+                        // If the class expression is parenthesized, as in "new ($cls)()",
+                        // $pos is still inside those parentheses. Skip past the closing
+                        // parentheses first, so that arguments are not inserted into the
+                        // class expression.
+                        $parenCount = 0;
+                        $beforePos = $origNode->class->getStartTokenPos();
+                        while ($this->origTokens->haveTokenImmediatelyBefore($beforePos, '(')) {
+                            $parenCount++;
+                            $beforePos = $this->origTokens->skipLeftWhitespace($beforePos - 1);
+                        }
+                        $skipStartPos = $pos;
+                        for ($i = 0; $i < $parenCount; $i++) {
+                            if (!$this->origTokens->haveTokenImmediatelyAfter($pos - 1, ')')) {
+                                break;
+                            }
+                            $closePos = $this->origTokens->skipRightWhitespace($pos);
+                            $pos = $closePos + 1;
+                        }
+                        $result .= $this->origTokens->getTokenCode(
+                            $skipStartPos, $pos, $indentAdjustment);
+                    }
+
                     // Array subnode changed, we might be able to reconstruct it
                     $listResult = $this->pArray(
                         $subNode, $origSubNode, $pos, $indentAdjustment, $class, $subNodeName,

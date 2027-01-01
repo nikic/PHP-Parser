@@ -134,3 +134,20 @@ new  Foo  ($a);
 new  class($a)  {};
 new  class($a)  {};
 new  class  ($a)  {};
+-----
+<?php
+new ($cls)();
+new ($cls);
+new (getClass())();
+new (($cls))();
+-----
+$stmts[0]->expr->args[] = new Node\Expr\Variable('a');
+$stmts[1]->expr->args[] = new Node\Expr\Variable('a');
+$stmts[2]->expr->args[] = new Node\Expr\Variable('a');
+$stmts[3]->expr->args[] = new Node\Expr\Variable('a');
+-----
+<?php
+new ($cls)($a);
+new ($cls)($a);
+new (getClass())($a);
+new (($cls))($a);
