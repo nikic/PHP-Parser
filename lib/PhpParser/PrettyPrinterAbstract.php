@@ -663,6 +663,17 @@ abstract class PrettyPrinterAbstract implements PrettyPrinter {
                 }
 
                 if (is_array($subNode) && is_array($origSubNode)) {
+                    if ($origNode instanceof Expr\New_ && $subNodeName === 'args') {
+                        $classStartPos = $origNode->class->getStartTokenPos();
+                        $classEndPos = $origNode->class->getEndTokenPos();
+                        while ($this->origTokens->haveParens($classStartPos, $classEndPos)) {
+                            $classStartPos = $this->origTokens->skipLeftWhitespace($classStartPos - 1);
+                            $classEndPos = $this->origTokens->skipRightWhitespace($classEndPos + 1);
+                        }
+                        $result .= $this->origTokens->getTokenCode($pos, $classEndPos + 1, $indentAdjustment);
+                        $pos = $classEndPos + 1;
+                    }
+
                     // Array subnode changed, we might be able to reconstruct it
                     $listResult = $this->pArray(
                         $subNode, $origSubNode, $pos, $indentAdjustment, $class, $subNodeName,
